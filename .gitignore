@@ -1,4 +1,4 @@
-talos/clusterconfig/
+clusterconfig/
 
 talosconfig
 kubeconfig
