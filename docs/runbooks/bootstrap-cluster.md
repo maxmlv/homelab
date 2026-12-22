@@ -1,0 +1,199 @@
+# Bootstrap a cluster
+
+Builds a single-node Talos cluster from nothing to managed by Flux. Written from the `homelab-laptop` bootstrap on
+2026-12-22. For another cluster, replace the names, IPs and paths.
+
+| Value | Laptop cluster |
+|---|---|
+| Cluster / context | `homelab-laptop` / `admin@homelab-laptop` |
+| Node | `talos-laptop`, `10.10.10.11` |
+| Network | libvirt `homelab`, gateway `10.10.10.1`, DHCP `.100–.199` |
+
+## Order
+
+```text
+age key → Talos secrets → VM → Talos config → etcd → Cilium (by hand) → sops-age → Flux
+```
+
+Cilium is installed by hand once. Flux normally manages it, but Flux's own pods can't start without a pod network.
+
+Run all commands from the repo root unless a step says otherwise.
+
+## 1. Tools and age key
+
+```bash
+mise install
+type sops talhelper      # "not found" means mise isn't activated in this shell
+```
+
+To activate mise, add `eval "$(mise activate bash)"` to `~/.bashrc` and open a new terminal.
+
+**Rebuilding an existing cluster:** restore its age key from the password manager to `~/.config/sops/age/keys.txt`.
+
+**New cluster:** create a key. If `keys.txt` already exists, write to a different file and append its contents to
+`keys.txt`.
+
+```bash
+mkdir -p ~/.config/sops/age && chmod 700 ~/.config/sops/age
+age-keygen -o ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
+```
+
+Back the key up in the password manager **before** encrypting anything with it. Then add a rule for
+`talos/<cluster>/` to `.sops.yaml`, above any more general rule.
+
+Check the key either way. This prints only public keys, and one must match the cluster's rule in `.sops.yaml`:
+
+```bash
+age-keygen -y ~/.config/sops/age/keys.txt
+```
+
+## 2. Talos secrets and config
+
+**New cluster only.** On a rebuild, keep the existing `talsecret.sops.yaml`. Write `talconfig.yaml` first, then:
+
+```bash
+cd talos/laptop
+talhelper gensecret > talsecret.sops.yaml      # plaintext until the next command
+sops -e -i talsecret.sops.yaml
+grep recipient talsecret.sops.yaml             # must be this cluster's public key
+cd ../..
+```
+
+**Always:**
+
+```bash
+(cd talos/laptop && talhelper genconfig)
+git check-ignore -v talos/laptop/clusterconfig/talosconfig      # must print a .gitignore rule
+```
+
+Commit `.sops.yaml`, `talconfig.yaml` and `talsecret.sops.yaml` before going on.
+
+## 3. VM
+
+If the `homelab` network doesn't exist yet:
+
+```bash
+virsh net-define talos/laptop/libvirt-network.xml
+virsh net-start homelab
+virsh net-autostart homelab
+```
+
+```bash
+sudo curl -Lo /var/lib/libvirt/images/talos-v1.14.4.iso \
+  https://github.com/siderolabs/talos/releases/download/v1.14.4/metal-amd64.iso
+
+virt-install --name talos-laptop \
+  --memory 6144 --vcpus 4 --cpu host-passthrough \
+  --osinfo linux2024 \
+  --disk path=/var/lib/libvirt/images/talos-laptop.qcow2,size=40,format=qcow2,bus=virtio \
+  --disk path=/var/lib/libvirt/images/talos-v1.14.4.iso,device=cdrom \
+  --network network=homelab,model=virtio \
+  --import --boot hd,cdrom --noautoconsole
+```
+
+The disk must be virtio, because `installDisk` is `/dev/vda`. The node boots into maintenance mode with a DHCP address:
+
+```bash
+virsh net-dhcp-leases homelab
+```
+
+## 4. Apply the Talos config
+
+```bash
+export TMP_IP=10.10.10.1xx      # from the DHCP lease
+talosctl get disks --insecure -n $TMP_IP
+talosctl apply-config --insecure -n $TMP_IP \
+  -f talos/laptop/clusterconfig/homelab-laptop-talos-laptop.yaml
+```
+
+The node installs, reboots and comes back on its static IP.
+
+## 5. Bootstrap etcd
+
+```bash
+talosctl config merge talos/laptop/clusterconfig/talosconfig
+talosctl config context homelab-laptop
+talosctl -n 10.10.10.11 -e 10.10.10.11 dmesg | grep 'talosctl bootstrap'
+```
+
+Once the log says etcd is waiting and asks for `talosctl bootstrap`, run it **once**:
+
+```bash
+talosctl -n 10.10.10.11 -e 10.10.10.11 bootstrap
+talosctl -n 10.10.10.11 -e 10.10.10.11 service etcd      # becomes Running, OK
+talosctl -n 10.10.10.11 -e 10.10.10.11 kubeconfig
+kubectl config use-context admin@homelab-laptop
+kubectl get nodes
+```
+
+The API refuses connections until the control plane is up. The node is then `NotReady` and CoreDNS is `Pending`. Both
+are expected, because there is no CNI yet.
+
+## 6. Cilium
+
+The release name, namespace, version and values must match the HelmRelease in
+`kubernetes/infrastructure/controllers/cilium/`, so that Flux can take the release over.
+
+```bash
+helm install cilium cilium --repo https://helm.cilium.io/ \
+  --version 1.20.3 --namespace kube-system \
+  -f kubernetes/infrastructure/controllers/cilium/values.yaml
+cilium status --wait
+kubectl get nodes      # Ready
+```
+
+## 7. Age key for Flux
+
+```bash
+kubectl config current-context      # must be this cluster
+kubectl create namespace flux-system
+kubectl -n flux-system create secret generic sops-age \
+  --from-file=age.agekey=$HOME/.config/sops/age/keys.txt
+kubectl -n flux-system get secret sops-age      # DATA is 1
+```
+
+The entry name must end in `.agekey`. If `keys.txt` holds several keys, use a file with only this cluster's key.
+
+## 8. Flux
+
+These must be on `main` first:
+
+- `kubernetes/clusters/laptop/infrastructure.yaml` and `apps.yaml`
+- `kubernetes/apps/laptop/kustomization.yaml`
+
+Never add a `kustomization.yaml` directly in `kubernetes/clusters/laptop/`.
+
+Use a GitHub token limited to this repo, with Contents and Administration set to read and write.
+
+```bash
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+flux bootstrap github --token-auth=false \
+  --owner=maxmlv --repository=homelab --personal --private=false \
+  --branch=main --path=kubernetes/clusters/laptop
+unset GITHUB_TOKEN
+git pull
+```
+
+## 9. Verify
+
+```bash
+flux get kustomizations                 # all four Ready, same revision
+flux get helmreleases -A                # cilium Ready
+helm history cilium -n kube-system      # 1 = manual install, 2 = Flux upgrade
+git status --short                      # no uncommitted secrets or config
+```
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `sops: command not found` after `mise install` | mise isn't activated in the shell | Step 1 |
+| `Error getting data key: 0 successful groups required, got 0` | No private key matches the file's recipient | Compare `age-keygen -y` with `grep recipient`. Restore the matching key |
+| New secrets are encrypted to another cluster's key | A more general `.sops.yaml` rule matches first | Move the specific rule up, then encrypt again |
+| `homelab-laptop-talos-laptop.yaml: no such file` | `genconfig` failed or never ran, or wrong folder | Run `genconfig` and read its output |
+| `bootstrap is not available yet` | The node is still booting | Wait for the log message in step 5, then retry |
+| etcd stays in `Preparing` | It is waiting for `bootstrap`, not stuck | Run `bootstrap` |
+| Node `NotReady`, CoreDNS `Pending` | No CNI yet | Step 6 |
+
+Regenerating Talos secrets is only safe while no node uses them. On a running cluster, restore the key instead.
