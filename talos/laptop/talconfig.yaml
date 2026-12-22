@@ -1,0 +1,32 @@
+---
+clusterName: homelab-laptop
+talosVersion: v1.14.4
+kubernetesVersion: v1.37.1
+endpoint: https://10.10.10.11:6443
+allowSchedulingOnControlPlanes: true
+
+cniConfig:
+  name: none
+
+patches:
+  - |-
+    apiVersion: v1alpha1
+    kind: KubeProxyConfig
+    enabled: false
+
+nodes:
+  - hostname: talos-laptop
+    ipAddress: 10.10.10.11
+    controlPlane: true
+    installDisk: /dev/vda
+    networkInterfaces:
+      - deviceSelector:
+          physical: true
+        dhcp: false
+        addresses:
+          - 10.10.10.11/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 10.10.10.1
+    nameservers:
+      - 10.10.10.1
