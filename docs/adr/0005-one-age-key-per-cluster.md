@@ -44,10 +44,3 @@ The test cluster keeps the original key. The laptop has a new one.
   a private key that can already open them.
 - Removing a recipient does not protect old versions in git history. If a key leaks, the secrets themselves must be
   rotated.
-
-## Follow-ups
-
-- The `kubernetes/` rule in `.sops.yaml` still lists only the original key. Add the laptop's key before committing the
-  first secret that the laptop cluster must read.
-- `talos/.*` is still a general rule using the original key. Narrow it to `talos/test/`, so that a new cluster without
-  its own rule fails to encrypt instead of silently using the test key.
