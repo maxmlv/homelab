@@ -8,6 +8,8 @@ spec:
   dependsOn:
     - name: infra-configs
   interval: 1h
+  retryInterval: 2m
+  timeout: 5m
   path: ./kubernetes/apps/laptop
   prune: true
   wait: true
