@@ -30,3 +30,11 @@ nodes:
             gateway: 10.10.10.1
     nameservers:
       - 10.10.10.1
+    userVolumes:
+      - name: local-path-provisioner
+        volumeType: partition
+        provisioning:
+          diskSelector:
+            match: disk.transport == "virtio" && !system_disk
+          minSize: 10GB
+          grow: true

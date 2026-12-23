@@ -87,12 +87,16 @@ virt-install --name talos-laptop \
   --memory 6144 --vcpus 4 --cpu host-passthrough \
   --osinfo linux2024 \
   --disk path=/var/lib/libvirt/images/talos-laptop.qcow2,size=40,format=qcow2,bus=virtio \
+  --disk path=/var/lib/libvirt/images/talos-laptop-data.qcow2,size=20,format=qcow2,bus=virtio \
   --disk path=/var/lib/libvirt/images/talos-v1.14.4.iso,device=cdrom \
   --network network=homelab,model=virtio \
   --import --boot hd,cdrom --noautoconsole
 ```
 
-The disk must be virtio, because `installDisk` is `/dev/vda`. The node boots into maintenance mode with a DHCP address:
+Both disks must be virtio. The first is the system disk (`installDisk` is `/dev/vda`). The second holds app data: the
+`userVolumes` entry in `talconfig.yaml` formats it and mounts it at `/var/mnt/local-path-provisioner`.
+
+The node boots into maintenance mode with a DHCP address:
 
 ```bash
 virsh net-dhcp-leases homelab

@@ -142,11 +142,11 @@ You need this repo and the cluster's age key. Data in persistent volumes is **no
    (cd talos/laptop && talhelper genconfig)
    ```
 
-2. Delete the old VM and its disk. **This can't be undone:**
+2. Delete the old VM and both its disks, including all app data. **This can't be undone:**
 
    ```bash
    virsh -c qemu:///system shutdown talos-laptop      # wait until it is shut off
-   virsh -c qemu:///system undefine talos-laptop --storage vda
+   virsh -c qemu:///system undefine talos-laptop --storage vda,vdb
    ```
 
    Don't use `--remove-all-storage`. It may delete the Talos ISO too.
