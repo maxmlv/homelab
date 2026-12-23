@@ -25,6 +25,10 @@ jobs:
           SKIP: gitleaks
         run: pre-commit run --all-files
 
+      - name: Validate Flux manifests
+        if: ${{ !cancelled() }}
+        run: bash scripts/validate.sh
+
       - name: Run gitleaks
         if: ${{ !cancelled() }}
         run: gitleaks git --redact -v
