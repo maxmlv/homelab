@@ -1,0 +1,35 @@
+---
+crds:
+  enabled: true                     # install cert-manager's CRDs
+  keep: true
+
+resources:                          # the main controller
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+webhook:                            # checks cert-manager objects for mistakes
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+cainjector:                         # gives the webhook its own certificate
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+startupapicheck:                    # one-off job that confirms the install works
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
