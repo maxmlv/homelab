@@ -4,6 +4,8 @@ kind: HTTPRoute
 metadata:
   name: https-redirect
   namespace: gateway
+  annotations:
+    external-dns.kubernetes.io/controller: none
 spec:
   parentRefs:
     - name: shared

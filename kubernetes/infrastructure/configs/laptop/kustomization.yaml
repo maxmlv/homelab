@@ -4,3 +4,11 @@ kind: Kustomization
 resources:
   - ../base
   - ip-pool.yaml
+patches:
+  - target:
+      kind: HelmRelease
+      name: external-dns
+    patch: |
+      - op: add
+        path: /spec/values/txtOwnerId
+        value: homelab-laptop
