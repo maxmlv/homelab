@@ -1,0 +1,18 @@
+{
+  "yaml.schemas": {
+    "kubernetes": [
+      "kubernetes/**/*.yaml",
+      "!**/kustomization.yaml",
+      "!**/values.yaml",
+      "!**/*.sops.yaml"
+    ]
+  },
+  "yaml.format.enable": false,
+  "[yaml]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false
+  },
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}
