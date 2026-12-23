@@ -6,6 +6,8 @@ set -euo pipefail
 # Keep in step with the versions the clusters run.
 FLUX_VERSION=2.9.6
 KUBERNETES_VERSION=1.37.1
+# Commit of datreeio/CRDs-catalog, which has the schemas for Cilium and other operators.
+CRDS_CATALOG_REF=949aa8790a8382b195262b7b0655f7c91989fb62
 
 # A kustomization.yaml here overrides Flux's auto-discovery and can prune everything.
 for cluster in kubernetes/clusters/*/; do
@@ -20,13 +22,17 @@ trap 'rm -rf "$schemas"' EXIT
 curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v${FLUX_VERSION}/crd-schemas.tar.gz" |
   tar -xz -C "$schemas"
 
+crds_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRDS_CATALOG_REF}"
+crds_catalog+="/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json"
+
 # Secrets are skipped because SOPS adds a field that strict mode rejects.
 check() {
   kubeconform -strict -summary \
     -kubernetes-version "$KUBERNETES_VERSION" \
     -skip CustomResourceDefinition,Secret \
     -schema-location default \
-    -schema-location "$schemas/{{ .ResourceKind }}{{ .KindSuffix }}.json" "$@"
+    -schema-location "$schemas/{{ .ResourceKind }}{{ .KindSuffix }}.json" \
+    -schema-location "$crds_catalog" "$@"
 }
 
 echo "--- kubernetes/clusters"
