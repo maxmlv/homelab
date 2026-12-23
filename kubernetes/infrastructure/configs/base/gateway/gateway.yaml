@@ -14,3 +14,14 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.home.maxmlv.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: wildcard-home-tls
+      allowedRoutes:
+        namespaces:
+          from: All

@@ -10,4 +10,4 @@ spec:
     - "*.home.maxmlv.dev"
   issuerRef:
     kind: ClusterIssuer
-    name: letsencrypt-staging
+    name: letsencrypt-production

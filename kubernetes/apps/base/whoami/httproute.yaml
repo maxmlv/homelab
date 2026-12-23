@@ -7,7 +7,7 @@ spec:
   parentRefs:
     - name: shared
       namespace: gateway
-      sectionName: http
+      sectionName: https
   hostnames:
     - whoami.home.maxmlv.dev
   rules:
