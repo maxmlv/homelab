@@ -35,6 +35,9 @@ operator:
     requests:
       cpu: 50m
 
+gatewayAPI:
+  enabled: true
+
 hubble:
   relay:
     enabled: true
