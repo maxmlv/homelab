@@ -5,3 +5,4 @@ resources:
   - gateway-api
   - cilium
   - cert-manager
+  - local-path-provisioner
