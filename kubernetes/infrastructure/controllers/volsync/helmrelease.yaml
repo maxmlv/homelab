@@ -1,0 +1,24 @@
+---
+# Installs VolSync, which backs up app volumes to S3 storage
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: volsync
+  namespace: volsync-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: volsync
+      version: 0.17.0
+      sourceRef:
+        kind: HelmRepository
+        name: volsync
+  values:
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

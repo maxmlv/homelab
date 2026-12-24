@@ -7,3 +7,4 @@ resources:
   - cert-manager
   - local-path-provisioner
   - cloudnative-pg
+  - volsync
