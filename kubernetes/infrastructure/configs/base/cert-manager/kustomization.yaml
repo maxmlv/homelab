@@ -5,3 +5,4 @@ resources:
   - cloudflare-api-token.sops.yaml
   - letsencrypt-staging.yaml
   - letsencrypt-production.yaml
+  - networkpolicy.yaml
