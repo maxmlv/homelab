@@ -1,6 +1,6 @@
 # 3. Encrypt secrets with SOPS and age
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-10-20 (written up on 2026-12-23)
 
 ## Context

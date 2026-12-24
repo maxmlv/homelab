@@ -1,6 +1,6 @@
 # 1. Run Kubernetes on Talos Linux
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-10-13 (written up on 2026-12-23)
 
 ## Context
