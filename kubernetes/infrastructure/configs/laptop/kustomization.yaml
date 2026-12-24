@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../base
   - ip-pool.yaml
+  - r2-credentials.sops.yaml
 patches:
   - target:
       kind: HelmRelease
