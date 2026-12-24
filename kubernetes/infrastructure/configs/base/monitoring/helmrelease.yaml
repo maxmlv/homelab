@@ -148,6 +148,11 @@ spec:
         limits:
           memory: 256Mi
     grafana:
+      deploymentStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 0
+          maxUnavailable: 1
       plugins:
         - victoriametrics-logs-datasource@0.36.1
       admin:
