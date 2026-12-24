@@ -6,3 +6,4 @@ resources:
   - external-dns
   - gateway
   - l2-announcement-policy.yaml
+  - database
