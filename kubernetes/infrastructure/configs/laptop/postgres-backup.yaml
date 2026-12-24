@@ -1,0 +1,52 @@
+---
+# Where Postgres backups are stored, and for how long
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: r2
+  namespace: database
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://homelab-laptop-backups/postgres/
+    endpointURL: https://1c243e4e32f18078a3d9f69087ae67c2.r2.cloudflarestorage.com
+    s3AddressingStyle: path
+    s3Credentials:
+      accessKeyId:
+        name: r2-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: r2-credentials
+        key: ACCESS_SECRET_KEY
+    data:
+      compression: gzip
+    wal:
+      compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+---
+# Full backup every day at 12:00 UTC
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgres-daily
+  namespace: database
+spec:
+  schedule: "0 0 12 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

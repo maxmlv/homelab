@@ -6,6 +6,7 @@ resources:
   - ../base
   - ip-pool.yaml
   - r2-credentials.sops.yaml
+  - postgres-backup.yaml
 patches:
   - target:
       kind: HelmRelease
@@ -14,3 +15,14 @@ patches:
       - op: add
         path: /spec/values/txtOwnerId
         value: homelab-laptop
+  - target:
+      kind: Cluster
+      name: postgres
+    patch: |
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters:
+              barmanObjectName: r2
