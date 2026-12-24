@@ -6,3 +6,4 @@ resources:
   - cilium
   - cert-manager
   - local-path-provisioner
+  - cloudnative-pg
