@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../base
   - ip-pool.yaml
+  - test-certificate.yaml
 patches:
   - target:
       kind: HelmRelease
