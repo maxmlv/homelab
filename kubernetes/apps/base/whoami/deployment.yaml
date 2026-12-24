@@ -1,4 +1,5 @@
 ---
+# Small test app that shows details of the request it receives
 apiVersion: apps/v1
 kind: Deployment
 metadata:

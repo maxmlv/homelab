@@ -1,4 +1,5 @@
 ---
+# Where Flux downloads the cert-manager chart
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:

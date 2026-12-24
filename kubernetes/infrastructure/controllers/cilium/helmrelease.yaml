@@ -1,4 +1,5 @@
 ---
+# Installs Cilium: pod network, network policies, LoadBalancer IPs and the gateway
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

@@ -1,4 +1,5 @@
 ---
+# IP addresses Cilium can give to LoadBalancer services
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:

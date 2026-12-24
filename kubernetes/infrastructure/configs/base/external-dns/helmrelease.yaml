@@ -1,4 +1,5 @@
 ---
+# Creates Cloudflare DNS records for the hostnames in HTTPRoutes
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

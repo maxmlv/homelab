@@ -1,4 +1,5 @@
 ---
+# Talos node settings for homelab-test
 clusterName: homelab-test
 talosVersion: v1.14.4
 kubernetesVersion: v1.37.1

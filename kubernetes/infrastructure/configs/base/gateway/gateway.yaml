@@ -1,4 +1,5 @@
 ---
+# Shared entry point for all apps under *.home.maxmlv.dev
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:

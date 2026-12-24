@@ -1,4 +1,5 @@
 ---
+# Installs cert-manager, which gets and renews TLS certificates
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

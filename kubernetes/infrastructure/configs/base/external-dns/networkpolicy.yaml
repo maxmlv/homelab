@@ -1,4 +1,5 @@
 ---
+# Allows external-dns to reach only cluster DNS, the Kubernetes API and Cloudflare
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

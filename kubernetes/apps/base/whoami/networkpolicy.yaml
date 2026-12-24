@@ -1,4 +1,5 @@
 ---
+# Allows traffic to whoami only from the gateway, and none out
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
