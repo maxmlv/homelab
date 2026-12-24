@@ -1,0 +1,122 @@
+---
+# Metrics, dashboards and alerts: VictoriaMetrics and Grafana
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: monitoring
+  namespace: monitoring
+spec:
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: victoria-metrics-k8s-stack
+      version: 0.101.0
+      sourceRef:
+        kind: HelmRepository
+        name: victoriametrics
+  upgrade:
+    crds: CreateReplace
+  values:
+    fullnameOverride: monitoring
+    victoria-metrics-operator:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    vmsingle:
+      spec:
+        retentionPeriod: 30d
+        storage:
+          resources:
+            requests:
+              storage: 10Gi
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+    vmagent:
+      spec:
+        scrapeInterval: 30s
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+    vmalert:
+      spec:
+        evaluationInterval: 30s
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+    alertmanager:
+      spec:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+    syncJob:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    grafana:
+      admin:
+        existingSecret: grafana-admin
+        userKey: username
+        passwordKey: password
+      route:
+        main:
+          enabled: true
+          hostnames:
+            - grafana.home.maxmlv.dev
+          parentRefs:
+            - name: shared
+              namespace: gateway
+              sectionName: https
+      resources:
+        requests:
+          cpu: 50m
+          memory: 192Mi
+        limits:
+          memory: 512Mi
+      sidecar:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 128Mi
+    kube-state-metrics:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+    # Talos doesn't expose metrics for these by default
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeEtcd:
+      enabled: false

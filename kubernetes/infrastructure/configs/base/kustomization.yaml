@@ -7,3 +7,4 @@ resources:
   - gateway
   - l2-announcement-policy.yaml
   - database
+  - monitoring

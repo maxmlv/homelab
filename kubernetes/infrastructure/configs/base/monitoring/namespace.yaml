@@ -1,0 +1,8 @@
+---
+# Privileged, because node-exporter reads metrics directly from the node
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

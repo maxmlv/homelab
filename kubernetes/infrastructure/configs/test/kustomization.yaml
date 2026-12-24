@@ -13,3 +13,10 @@ patches:
       - op: add
         path: /spec/values/txtOwnerId
         value: homelab-test
+  - target:
+      kind: HelmRelease
+      name: monitoring
+    patch: |
+      - op: replace
+        path: /spec/values/grafana/route/main/hostnames/0
+        value: grafana-test.home.maxmlv.dev
