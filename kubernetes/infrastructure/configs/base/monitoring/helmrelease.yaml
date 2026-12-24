@@ -74,6 +74,9 @@ spec:
             - receiver: blackhole
               matchers:
                 - severity =~ "info|none"
+            - receiver: blackhole
+              matchers:
+                - alertname = "GroupIterationReset"
         inhibit_rules:
           - source_matchers:
               - severity = "critical"
@@ -87,6 +90,14 @@ spec:
               - bot_token_file: /etc/vm/secrets/telegram/bot-token
                 chat_id_file: /etc/vm/secrets/telegram/chat-id
                 parse_mode: HTML
+                message: |-
+                  {{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} <b>{{ .CommonLabels.alertname }}</b>
+                  {{ .Status }} · {{ .CommonLabels.severity }} · {{ .CommonLabels.namespace }}
+                  {{ range $i, $a := .Alerts }}{{ if lt $i 5 }}
+                  • {{ printf "%.300s" (or $a.Annotations.summary $a.Annotations.description) }}
+                  {{- end }}{{ end }}
+                  {{ if gt (len .Alerts) 5 }}
+                  {{ len .Alerts }} alerts in total{{ end }}
                 send_resolved: true
       spec:
         secrets:
