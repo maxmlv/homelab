@@ -44,6 +44,38 @@ spec:
             memory: 256Mi
           limits:
             memory: 1Gi
+    vlsingle:
+      enabled: true
+      spec:
+        retentionPeriod: 14d
+        storage:
+          resources:
+            requests:
+              storage: 5Gi
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+    vlagent:
+      enabled: true
+      spec:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+    internal:
+      vmauth:
+        spec:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
     vmagent:
       spec:
         scrapeInterval: 30s
@@ -116,6 +148,8 @@ spec:
         limits:
           memory: 256Mi
     grafana:
+      plugins:
+        - victoriametrics-logs-datasource@0.36.1
       admin:
         existingSecret: grafana-admin
         userKey: username
