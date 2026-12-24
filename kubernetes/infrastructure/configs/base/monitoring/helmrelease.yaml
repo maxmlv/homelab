@@ -63,7 +63,34 @@ spec:
           limits:
             memory: 128Mi
     alertmanager:
+      config:
+        route:
+          receiver: telegram
+          group_by: [alertname, namespace]
+          group_wait: 30s
+          group_interval: 5m
+          repeat_interval: 12h
+          routes:
+            - receiver: blackhole
+              matchers:
+                - severity =~ "info|none"
+        inhibit_rules:
+          - source_matchers:
+              - severity = "critical"
+            target_matchers:
+              - severity = "warning"
+            equal: [alertname, namespace]
+        receivers:
+          - name: blackhole
+          - name: telegram
+            telegram_configs:
+              - bot_token_file: /etc/vm/secrets/telegram/bot-token
+                chat_id_file: /etc/vm/secrets/telegram/chat-id
+                parse_mode: HTML
+                send_resolved: true
       spec:
+        secrets:
+          - telegram
         resources:
           requests:
             cpu: 10m

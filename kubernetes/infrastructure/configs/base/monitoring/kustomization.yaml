@@ -6,3 +6,4 @@ resources:
   - grafana-admin.sops.yaml
   - helmrepository.yaml
   - helmrelease.yaml
+  - telegram.sops.yaml
