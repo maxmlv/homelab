@@ -7,7 +7,7 @@ metadata:
   namespace: monitoring
 spec:
   interval: 30m
-  timeout: 10m
+  timeout: 20m
   chart:
     spec:
       chart: victoria-metrics-k8s-stack
@@ -15,8 +15,13 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: victoriametrics
+  install:
+    strategy:
+      name: RetryOnFailure
   upgrade:
     crds: CreateReplace
+    strategy:
+      name: RetryOnFailure
   values:
     fullnameOverride: monitoring
     victoria-metrics-operator:
