@@ -41,6 +41,12 @@ spec:
         - ports:
             - port: "9443"
               protocol: TCP
+    - fromEndpoints:
+        - {}
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
@@ -64,4 +70,10 @@ spec:
             - port: "8000"
               protocol: TCP
             - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - {}
+      toPorts:
+        - ports:
+            - port: "9090"
               protocol: TCP
