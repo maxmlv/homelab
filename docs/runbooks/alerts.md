@@ -1,0 +1,132 @@
+# Alerts
+
+What to do when an alert arrives. Alert messages link to the matching section. Commands use the laptop cluster.
+
+| Who writes | What it means | Start with |
+|---|---|---|
+| Homelab Alerts, 🔴 CRITICAL | Something is broken now | The linked section |
+| Homelab Alerts, 🟡 WARNING | Something may break. Often a side effect of another problem | The linked section, when you have time |
+| Homelab Alerts, from Gatus | An app or a monitoring part doesn't answer | [An app is down](#an-app-is-down) |
+| HealthchecksBot | The cluster has gone quiet | [The heartbeat stopped](#the-heartbeat-stopped) |
+
+**When many alerts arrive together, look for one cause.** Check in this order and stop at the first problem: node,
+network, Flux, app.
+
+```bash
+talosctl -n 10.10.10.11 -e 10.10.10.11 health      # node
+cilium status                                      # network
+flux get kustomizations                            # Flux
+kubectl get pods -A | grep -vE 'Running|Completed' # apps
+```
+
+**When to wait:** right after a deploy, an update or a start of the VM, give it 15 minutes. Most alerts clear by
+themselves, and restarting more things makes an overloaded node slower.
+
+## An app is down
+
+Gatus couldn't open the app three times in a row. The status page shows the exact error.
+
+| Error in Gatus | Likely cause | What to do |
+|---|---|---|
+| `no such host` | No DNS record, or an old "not found" answer is remembered | `dig +short <name> @1.1.1.1`. An address: wait up to 30 minutes. Nothing: [recover-cluster.md](recover-cluster.md), section 3 |
+| Status `503` | The gateway works, but the app's pod doesn't | [Pods are not ready](#pods-are-not-ready) |
+| Status `403` | A network policy blocks the request | Check the app's `networkpolicy.yaml` |
+| `CERTIFICATE_EXPIRATION` failed | cert-manager couldn't renew | `kubectl -n gateway describe certificate wildcard-home` |
+| Timeouts on **every** app | Gateway, network or an overloaded node | `cilium status`, then [The node is overloaded](#the-node-is-overloaded) |
+
+## Pods are not ready
+
+```bash
+kubectl -n <namespace> get pods
+kubectl -n <namespace> describe pod <pod>          # read Events at the end
+kubectl -n <namespace> logs <pod> --previous       # the log from before the last restart
+```
+
+| Status | Likely cause | What to do |
+|---|---|---|
+| `CrashLoopBackOff` | The app stops at startup, often because of its config | Read the log. If a commit caused it, revert that commit |
+| `OOMKilled` in `describe` | The memory limit is too low | Raise the limit in git |
+| `ImagePullBackOff` | Wrong tag, or no internet | Check the tag. Otherwise wait, it retries |
+| `Pending` | Not enough CPU or memory to schedule, or a volume is missing | Read Events |
+| `ContainerCreating` for long | A slow image download, or a missing secret | Read Events |
+| Many pods in many namespaces | Not a pod problem | Check node and network first |
+
+If a commit caused it: [recover-cluster.md](recover-cluster.md), section 1.
+
+## The node is overloaded
+
+The VM has little memory. A shortage looks like a **busy disk**, because Linux drops files from memory and reads them
+back. The RAM number can look normal at the same time.
+
+```bash
+talosctl -n 10.10.10.11 -e 10.10.10.11 read /proc/pressure/memory
+talosctl -n 10.10.10.11 -e 10.10.10.11 read /proc/pressure/io
+kubectl get pods -A --sort-by=.metadata.creationTimestamp | tail      # what is new?
+```
+
+`avg60` is the share of the last minute that tasks spent waiting. A `some` value for memory that stays above 10 is a
+real problem.
+
+1. Stop deploying, and wait 10 minutes. After a deploy it usually recovers.
+2. Close heavy programs on the laptop. They compete with the VM.
+3. If it doesn't recover, revert the last thing you added.
+4. Afterwards, check the gateway. Cilium's operator may have started without it:
+   [recover-cluster.md](recover-cluster.md), section 3, "New routes are ignored".
+
+`KubeAPIErrorBudgetBurn` means that the Kubernetes API was slow or failed for a while. On this cluster, that is nearly
+always overload. If the node itself is `NotReady`, use the table at the top of [recover-cluster.md](recover-cluster.md).
+
+## A disk is filling up
+
+```bash
+kubectl get pvc -A
+talosctl -n 10.10.10.11 -e 10.10.10.11 mounts | grep -E 'FILESYSTEM|/var'
+talosctl -n 10.10.10.11 -e 10.10.10.11 usage /var/mnt/local-path-provisioner -d 2 -H
+```
+
+| What is big | What to do |
+|---|---|
+| VictoriaMetrics or VictoriaLogs | Lower `retentionPeriod` in `monitoring/helmrelease.yaml` |
+| Postgres | Often failed backups: Postgres keeps its change log until it is uploaded. Check `kubectl -n database get backup` |
+| `/var` itself | Old images. Kubernetes removes them automatically when the disk gets full |
+
+All volumes share one 20 GB disk, and their size in git is not a hard limit. One app can fill it for all of them. Never
+delete files inside a database's volume.
+
+## Monitoring is broken
+
+While this lasts, other alerts may be missing. Check the apps on the status page yourself.
+
+```bash
+kubectl -n monitoring get pods
+kubectl -n monitoring logs <pod> --tail=50
+```
+
+| Red in Gatus | Effect |
+|---|---|
+| VictoriaMetrics | No metrics and no alerts from rules. vmalert turns red too, because its check reads from here |
+| Only vmalert | Metrics work, but no rule is checked |
+| Alertmanager | Alerts exist, but nobody sends them |
+| Grafana | Only the dashboards are missing. Alerts still work |
+
+- `TargetDown`: one app no longer delivers metrics. Check its pod, then its network policy.
+- `TooHigh…` and `TooMany…`: a VictoriaMetrics part is busy. If it started with a deploy, treat it as overload.
+- Alertmanager doesn't start after a config change: its log names the wrong line. Fix or revert it in git.
+
+## The heartbeat stopped
+
+healthchecks.io received no ping for about 15 minutes. Go down the list:
+
+1. Is the laptop or the VM off on purpose? Pause the check next time.
+2. Is the VM running? `virsh -c qemu:///system list`
+3. Does the laptop have internet?
+4. Does the cluster work? Use the table at the top of [recover-cluster.md](recover-cluster.md).
+5. Everything works, but there are still no pings: [Monitoring is broken](#monitoring-is-broken).
+
+## Changing alerts
+
+- **Ignored the same alert three times?** Fix its cause or mute it. An ignored alert teaches you to ignore the rest.
+- **To mute one**, add it to the `blackhole` route in
+  `kubernetes/infrastructure/configs/base/monitoring/helmrelease.yaml`.
+- **To add one**, first answer "what would I do when it arrives?" No answer means it belongs on a dashboard.
+- Did a section here not help? Fix it while you still remember.
