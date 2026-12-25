@@ -1,0 +1,36 @@
+---
+# Lets devices on the Tailscale network reach the shared gateway
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-laptop
+spec:
+  replicas: 1
+  hostnamePrefix: homelab-laptop
+  proxyClass: connector
+  subnetRouter:
+    advertiseRoutes:
+      - 10.10.10.231/32
+---
+# Resource limits for the Connector's pod
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: connector
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+      tailscaleInitContainer:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
