@@ -1,0 +1,11 @@
+---
+- Links:
+    - GitHub repo:
+        - icon: github.png
+          href: https://github.com/maxmlv/homelab
+    - Cloudflare:
+        - icon: cloudflare.png
+          href: https://dash.cloudflare.com
+    - Tailscale:
+        - icon: tailscale.png
+          href: https://console.tailscale.com

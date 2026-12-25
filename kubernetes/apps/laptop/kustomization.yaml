@@ -5,4 +5,5 @@ resources:
   - ../base/whoami
   - ../base/pocket-id
   - ../base/gatus
+  - ../base/homepage
   - tailscale-connector.yaml

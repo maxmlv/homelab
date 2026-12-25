@@ -1,0 +1,14 @@
+---
+title: Homelab
+theme: dark
+color: slate
+headerStyle: clean
+hideVersion: true
+disableUpdateCheck: true
+layout:
+  Platform:
+    style: row
+    columns: 3
+  Apps:
+    style: row
+    columns: 3

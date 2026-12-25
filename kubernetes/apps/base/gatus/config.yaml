@@ -70,3 +70,13 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: telegram
+
+  - name: Homepage
+    group: Apps
+    url: https://home.maxmlv.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram

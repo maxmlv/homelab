@@ -1,0 +1,23 @@
+---
+# Links on the start page
+- Platform:
+    - Status:
+        icon: gatus.png
+        href: https://status.home.maxmlv.dev
+        description: Are the apps up?
+        widget:
+          type: gatus
+          url: http://gatus.gatus.svc.cluster.local
+    - Grafana:
+        icon: grafana.png
+        href: https://grafana.home.maxmlv.dev
+        description: Metrics, logs and alerts
+    - Pocket ID:
+        icon: pocket-id.png
+        href: https://id.home.maxmlv.dev
+        description: Sign-in and passkeys
+- Apps:
+    - whoami:
+        icon: mdi-account-question
+        href: https://whoami.home.maxmlv.dev
+        description: Test app
