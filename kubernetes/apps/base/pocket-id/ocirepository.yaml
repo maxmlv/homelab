@@ -1,0 +1,14 @@
+---
+# Where Flux downloads the Pocket ID chart
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: pocket-id
+spec:
+  interval: 12h
+  url: oci://ghcr.io/pocket-id/charts/pocket-id
+  ref:
+    tag: 3.4.0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
