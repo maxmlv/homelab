@@ -1,0 +1,8 @@
+---
+# Privileged, because the Tailscale proxy sets up networking inside its pod
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tailscale
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
