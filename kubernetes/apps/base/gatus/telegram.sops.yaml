@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: gatus-telegram
+stringData:
+    TELEGRAM_BOT_TOKEN: ENC[AES256_GCM,data:abWuyReeoW7m27oXbJeN9yTF28KthYkAIo9OoTnqmm4IQ+Me2bLX6FO3RWpeDA==,iv:tegqbfCxefYcvr68hvLr4ELbbIIIZgonpyEMPD4y5Z0=,tag:MxCVDiGsbppBQA5PdnfY0g==,type:str]
+    TELEGRAM_CHAT_ID: ENC[AES256_GCM,data:WnB6jbHyLrYQ,iv:SsghL1XY+4GTHdvKj2Aha2E3KSrRY4CMbROML/RSXMI=,tag:Hr1GKEBXbvm/an+E74JQlQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKVEdNblVjSURCaHczMHYr
+            VStjVnFSZ3VoSHA1RDZsS0pLdzl4eVFlMjFnCnJpajRZeHRDTXF2RWlBczNOdnVW
+            M2Z5TFc5RDJacnQxUGVoYmpFb1pmMWsKLS0tIHZnWmFWU21MM25GT3RJc1hpbEk4
+            QURrbEszWGlxM1Bkc1ZDb1hmeWlvUlkKVa14Oq0RdqnWvfGaywNZmAAe9CSnI8Ae
+            3RXdwyKnk42JoR8a3vtxIwFjs4fV+CT/uiK1+lMgPdEHFfqjbx8BNw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSArSTlRYVBVM2dXdytlcjhN
+            VDh4NTA2dHNVeXJhSHArOFVRUU1MdktoVmpVCkttWjFuRzllaFQ3VWFod1hVNkl6
+            Zms0bVdYbjZ0N0xpL05CMFBCYmF5WUEKLS0tIElhOFVIUkdYQUY5VkJYYXU2N1dQ
+            Wm54YXgyTWJRNlBxMklQWkdpd25GcnMK5FSS9nEIVyQqu1GPPzIvgICvtfbR8JaF
+            zqVxLqEJBqP6TUgG9iVprTr8RhMWWaM3UWCGQBJ7838MDUYkTdUzAQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T13:28:22Z"
+    mac: ENC[AES256_GCM,data:i55Dc7+SQpanRCSG72hMyWJCAH9GaLeVM5yknbeYVr8/wf+Qxi68B67Ipbpe+oBsal3JddPQcNmmNStJVe3LJCmJNMCDMMQWoijVRA0T+TcmJFjrpW14XkJwAEDNn84Se9A2+R4OONT79oMN8dMF0eipaOCQLQcjU/ik2I5guE4=,iv:G0GL4zlUbLubw/fLVOhHK8nrXwZyAz1PVh0iQO3aBbY=,tag:nQYvYUuj9JSfG8Az4SAZIQ==,type:str]
+    version: 3.13.3

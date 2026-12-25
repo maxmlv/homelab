@@ -1,0 +1,41 @@
+---
+# What Gatus checks, and when it sends an alert
+alerting:
+  telegram:
+    token: "${TELEGRAM_BOT_TOKEN}"
+    id: "${TELEGRAM_CHAT_ID}"
+    default-alert:
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+
+endpoints:
+  - name: Grafana
+    group: Monitoring
+    url: https://grafana.home.maxmlv.dev/api/health
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram
+
+  - name: Pocket ID
+    group: Platform
+    url: https://id.home.maxmlv.dev/.well-known/openid-configuration
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram
+
+  - name: whoami
+    group: Apps
+    url: https://whoami.home.maxmlv.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram
