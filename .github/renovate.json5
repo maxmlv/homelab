@@ -1,0 +1,102 @@
+// Renovate opens pull requests when the versions pinned in this repo have updates
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)",
+    ":semanticCommitScopeDisabled",
+    ":enablePreCommit",
+  ],
+  minimumReleaseAge: "3 days",
+  prConcurrentLimit: 5,
+
+  flux: { managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"] },
+  kubernetes: { managerFilePatterns: ["/^kubernetes/(apps|infrastructure)/.+\\.yaml$/"] },
+  ignorePaths: ["**/*.sops.yaml"],
+
+  customManagers: [
+    {
+      description: "Manifests downloaded from GitHub",
+      customType: "regex",
+      managerFilePatterns: ["/^kubernetes/.+/kustomization\\.yaml$/"],
+      matchStrings: [
+        "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/]+)/",
+        "https://raw\\.githubusercontent\\.com/(?<depName>[^/]+/[^/]+)/(?<currentValue>v[^/]+)/",
+      ],
+      datasourceTemplate: "github-releases",
+    },
+    {
+      description: "Postgres image",
+      customType: "regex",
+      managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+      matchStrings: ["imageName: (?<depName>[^:\\s]+):(?<currentValue>\\S+)"],
+      datasourceTemplate: "docker",
+      versioningTemplate: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$",
+    },
+    {
+      description: "Talos version",
+      customType: "regex",
+      managerFilePatterns: ["/^talos/.+/talconfig\\.yaml$/"],
+      matchStrings: ["talosVersion: (?<currentValue>\\S+)"],
+      depNameTemplate: "siderolabs/talos",
+      datasourceTemplate: "github-releases",
+    },
+    {
+      description: "Kubernetes version",
+      customType: "regex",
+      managerFilePatterns: ["/^talos/.+/talconfig\\.yaml$/", "/^scripts/validate\\.sh$/"],
+      matchStrings: [
+        "kubernetesVersion: v(?<currentValue>\\S+)",
+        "KUBERNETES_VERSION=(?<currentValue>\\S+)",
+      ],
+      depNameTemplate: "kubernetes/kubernetes",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
+      description: "Flux version in the validation script",
+      customType: "regex",
+      managerFilePatterns: ["/^scripts/validate\\.sh$/"],
+      matchStrings: ["FLUX_VERSION=(?<currentValue>\\S+)"],
+      depNameTemplate: "fluxcd/flux2",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+
+  packageRules: [
+    {
+      groupName: "flux",
+      matchPackageNames: ["fluxcd/flux2"],
+    },
+    {
+      groupName: "gitleaks",
+      matchPackageNames: ["gitleaks/gitleaks"],
+    },
+    {
+      description: "The node itself is upgraded by hand, so only on request",
+      groupName: "talos",
+      matchPackageNames: ["siderolabs/talos"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: "The node itself is upgraded by hand, so only on request",
+      groupName: "kubernetes",
+      matchPackageNames: ["kubernetes/kubernetes"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: "Can cut off all networking, so only on request",
+      matchPackageNames: ["cilium", "kubernetes-sigs/gateway-api"],
+      matchUpdateTypes: ["major", "minor"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: "A new major Postgres version needs a planned migration",
+      matchPackageNames: ["ghcr.io/tensorchord/cloudnative-vectorchord"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+  ],
+}
