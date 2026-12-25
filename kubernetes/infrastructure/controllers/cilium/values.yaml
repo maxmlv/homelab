@@ -80,6 +80,7 @@ resources:
 
 # Gateway proxy
 envoy:
+  xdsMode: split
   resources:
     requests:
       cpu: 50m
