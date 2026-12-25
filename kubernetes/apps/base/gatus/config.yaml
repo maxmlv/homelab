@@ -8,6 +8,7 @@ alerting:
       failure-threshold: 3
       success-threshold: 2
       send-on-resolved: true
+      description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#an-app-is-down
 
 endpoints:
   - name: Grafana
@@ -30,6 +31,7 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: telegram
+        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
 
   # The always-firing Watchdog alert is present, so vmalert works
   - name: vmalert
@@ -41,6 +43,7 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: telegram
+        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
 
   - name: Alertmanager
     group: Monitoring
@@ -50,6 +53,7 @@ endpoints:
       - "[STATUS] == 200"
     alerts:
       - type: telegram
+        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
 
   - name: Pocket ID
     group: Platform

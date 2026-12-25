@@ -98,8 +98,8 @@ spec:
       config:
         route:
           receiver: telegram
-          group_by: [alertname, namespace]
-          group_wait: 30s
+          group_by: [severity]
+          group_wait: 1m
           group_interval: 5m
           repeat_interval: 12h
           routes:
@@ -109,6 +109,10 @@ spec:
             - receiver: blackhole
               matchers:
                 - alertname = "GroupIterationReset"
+            - receiver: telegram
+              matchers:
+                - severity = "warning"
+              repeat_interval: 24h
         inhibit_rules:
           - source_matchers:
               - severity = "critical"
@@ -123,13 +127,46 @@ spec:
                 chat_id_file: /etc/vm/secrets/telegram/chat-id
                 parse_mode: HTML
                 message: |-
-                  {{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} <b>{{ .CommonLabels.alertname }}</b>
-                  {{ .Status }} · {{ .CommonLabels.severity }} · {{ .CommonLabels.namespace }}
-                  {{ range $i, $a := .Alerts }}{{ if lt $i 5 }}
-                  • {{ printf "%.300s" (or $a.Annotations.summary $a.Annotations.description) }}
+                  {{ $book := "https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md" }}
+                  {{- $node := "^(NodeMemory|NodeSystemSat|NodeDiskIO|NodeCPU|KubeAPI|KubeNode|KubeletDown)" }}
+                  {{- $monitoring := "^(ServiceDown|TargetDown|Alertmanager|TooMany|TooHigh|RemoteWrite|Persistent)" }}
+                  {{- $disk := "^(NodeFilesystem|KubePersistentVolume|DiskRunsOut|NodeBecomes)" -}}
+                  {{ if eq .Status "resolved" }}✅ <b>RESOLVED</b>
+                  {{- else if eq .CommonLabels.severity "critical" }}🔴 <b>CRITICAL</b> · {{ len .Alerts.Firing }} firing
+                  {{- else }}🟡 <b>WARNING</b> · {{ len .Alerts.Firing }} firing
+                  {{- end }}
+                  {{- $last := "" }}
+                  {{- range $i, $a := .Alerts.Firing }}{{ if lt $i 8 }}
+                  {{- $name := $a.Labels.alertname }}
+                  {{- if ne $name $last }}{{ $last = $name }}
+
+                  <b>{{ $name }}</b>
+                  {{- $url := "" }}
+                  {{- if match "^Kube(Pod|Container|Deployment|StatefulSet|DaemonSet|Job)" $name }}
+                  {{- $url = print $book "#pods-are-not-ready" }}
+                  {{- else if match $node $name }}
+                  {{- $url = print $book "#the-node-is-overloaded" }}
+                  {{- else if match $disk $name }}
+                  {{- $url = print $book "#a-disk-is-filling-up" }}
+                  {{- else if match $monitoring $name }}
+                  {{- $url = print $book "#monitoring-is-broken" }}
+                  {{- else if $a.Annotations.runbook_url }}{{ $url = $a.Annotations.runbook_url }}
+                  {{- end }}
+                  {{- if $url }} · <a href="{{ $url }}">Runbook</a>{{ end }}{{ end }}
+                  {{- $text := or $a.Annotations.description $a.Annotations.summary }}
+                  • {{ printf "%.220s" (reReplaceAll " on cluster [^ ]*$" "" $text) }}
                   {{- end }}{{ end }}
-                  {{ if gt (len .Alerts) 5 }}
-                  {{ len .Alerts }} alerts in total{{ end }}
+                  {{- if gt (len .Alerts.Firing) 8 }}
+
+                  … and more: {{ len .Alerts.Firing }} in total
+                  {{- end }}
+                  {{- if .Alerts.Resolved }}
+                  {{ if .Alerts.Firing }}
+                  ✅ <b>Resolved</b>{{ end }}
+                  {{- range $i, $a := .Alerts.Resolved }}{{ if lt $i 8 }}
+                  • {{ $a.Labels.alertname }}
+                  {{- with $a.Labels.namespace }} · {{ . }}{{ end }}{{ with $a.Labels.pod }}/{{ . }}{{ end }}
+                  {{- end }}{{ end }}{{ end }}
                 send_resolved: true
       spec:
         secrets:
