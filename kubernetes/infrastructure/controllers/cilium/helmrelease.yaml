@@ -15,6 +15,12 @@ spec:
         kind: HelmRepository
         name: cilium
         namespace: flux-system
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    strategy:
+      name: RetryOnFailure
   valuesFrom:
     - kind: ConfigMap
       name: cilium-values
