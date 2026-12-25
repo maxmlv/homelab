@@ -5,3 +5,5 @@ resources:
   - namespace.yaml
   - cluster.yaml
   - networkpolicy.yaml
+  - pocket-id-role.sops.yaml
+  - pocket-id.yaml

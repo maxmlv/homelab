@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: pocket-id-role
+    namespace: database
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:ghXmtQvCUm44,iv:n+CuAAgbEZFLgwZ7B97gamPEFxHtX+kaYtZWxD6V3I8=,tag:Xs/Jw+9zuThTGo9bzYvn8Q==,type:str]
+    password: ENC[AES256_GCM,data:yv8vCLwJ7fMr19CFvTKZUU2dOQO915TamVG1Qq7AgCtXUtWDdp4WJ91Tnm1SNbg5,iv:stXFAb/OGm3N6q+1btVtM5aCkewCBAQ6l7n/Vvjc52U=,tag:slXyY1tbnIJfloDJc5ylyA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPWUZYZmt6aExoaThzTTZZ
+            cVU2TkhxKzhOTlYzV2VQMVEyTnJzVzVtNEY0CjJoQ2k3YmxXdVhlSG5od1Jjc2NP
+            YkF6dVc3Q1lRZDl0V2k1akR6UVlnM3MKLS0tIGVPRFE2amxQVmRCUEIrVkJaL2w2
+            c0VUZHVVeEh5RTIxUHBvTWt4T1VHMUkK+IF8frihT2jdfjxbvYCOCDIxTi8Anw07
+            Dww5rac7L4Xb+nj6lOvFVcttpt9Ib4gQq5/aGiFBFM4tXRbfAOmQ0Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3aG94TUJUOVlpMURWNGNW
+            cUdiVEpZdXo2Ym9VZHc0TVlPR04yWWRic0ZFClNVMUdIS004bVNPb3dDeFVqbGpm
+            R3BCcUllR29IK0hic01Ib2I1SFZUUUUKLS0tIC9CdmcrSldWQXNmUy9qNnNoTTdI
+            YWM3UW9YdmJySlFFUzNBYURKbjFXU00Kpzi8h2iwz70J6Ov425a03+bMrnhJpXw8
+            gGriKu5U+PyOQP0P3Wzl8Sn52Zk/GHERw3Z9n3Sl6PjqciSlP96nng==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T09:37:19Z"
+    mac: ENC[AES256_GCM,data:fkY/iIBt/BfH5U8Ub9IwqoaZH0ZN/diWbLf8tRpHQJYgrROlfXAh42/KNyKuL6Lb7o8+2Se6mUgae/oE7zJlxEmEhFkSg9bb9hlOS5ys7utNwujLu1q8/Fezwwc3zWd0RuUbyo6nPcMVe/KI9U4VS0O64fI9gw+9t3jQu5H9Pk0=,iv:+F286/hD3hc3bPxAOQQz5CBxnavjxTwtRsMB8hbJPXg=,tag:cQobhwb94yNtuDRoKML3ZQ==,type:str]
+    version: 3.13.3

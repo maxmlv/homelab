@@ -18,6 +18,14 @@ spec:
               protocol: TCP
             - port: "5432"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: pocket-id
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
   egress:
     - toEntities:
         - kube-apiserver
