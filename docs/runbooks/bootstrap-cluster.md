@@ -12,7 +12,7 @@ Builds a single-node Talos cluster from nothing to managed by Flux. Written from
 ## Order
 
 ```text
-age key → Talos secrets → VM → Talos config → etcd → Cilium (by hand) → sops-age → Flux
+age key → Talos secrets → VM → Talos config → etcd → Gateway API types + Cilium (by hand) → sops-age → Flux
 ```
 
 Cilium is installed by hand once. Flux normally manages it, but Flux's own pods can't start without a pod network.
@@ -84,7 +84,7 @@ sudo curl -Lo /var/lib/libvirt/images/talos-v1.14.4.iso \
   https://github.com/siderolabs/talos/releases/download/v1.14.4/metal-amd64.iso
 
 virt-install --name talos-laptop \
-  --memory 6144 --vcpus 4 --cpu host-passthrough \
+  --memory 7168 --vcpus 4 --cpu host-passthrough \
   --osinfo linux2024 \
   --disk path=/var/lib/libvirt/images/talos-laptop.qcow2,size=40,format=qcow2,bus=virtio \
   --disk path=/var/lib/libvirt/images/talos-laptop-data.qcow2,size=20,format=qcow2,bus=virtio \
@@ -115,8 +115,16 @@ The node installs, reboots and comes back on its static IP.
 
 ## 5. Bootstrap etcd
 
+**New cluster only.** On a rebuild with the existing Talos secrets, the current `talosconfig` still works. Merging it
+again only adds a second, renamed context.
+
 ```bash
 talosctl config merge talos/laptop/clusterconfig/talosconfig
+```
+
+**Always:**
+
+```bash
 talosctl config context homelab-laptop
 talosctl -n 10.10.10.11 -e 10.10.10.11 dmesg | grep 'talosctl bootstrap'
 ```
@@ -126,7 +134,7 @@ Once the log says etcd is waiting and asks for `talosctl bootstrap`, run it **on
 ```bash
 talosctl -n 10.10.10.11 -e 10.10.10.11 bootstrap
 talosctl -n 10.10.10.11 -e 10.10.10.11 service etcd      # becomes Running, OK
-talosctl -n 10.10.10.11 -e 10.10.10.11 kubeconfig
+talosctl -n 10.10.10.11 -e 10.10.10.11 kubeconfig --force      # replaces this cluster's old entry
 kubectl config use-context admin@homelab-laptop
 kubectl get nodes
 ```
@@ -139,9 +147,15 @@ are expected, because there is no CNI yet.
 The release name, namespace, version and values must match the HelmRelease in
 `kubernetes/infrastructure/controllers/cilium/`, so that Flux can take the release over.
 
+The Gateway API types come first. Cilium's operator looks for them only once, when it starts. If they are missing, the
+gateway stays off without any visible error.
+
 ```bash
+kubectl apply --server-side -k kubernetes/infrastructure/controllers/gateway-api
+CILIUM_VERSION=$(awk '$1 == "version:" {print $2}' kubernetes/infrastructure/controllers/cilium/helmrelease.yaml)
+echo "$CILIUM_VERSION"      # must print one version
 helm install cilium cilium --repo https://helm.cilium.io/ \
-  --version 1.20.3 --namespace kube-system \
+  --version "$CILIUM_VERSION" --namespace kube-system \
   -f kubernetes/infrastructure/controllers/cilium/values.yaml
 cilium status --wait
 kubectl get nodes      # Ready
@@ -185,8 +199,12 @@ git pull
 flux get kustomizations                 # all four Ready, same revision
 flux get helmreleases -A                # cilium Ready
 helm history cilium -n kube-system      # 1 = manual install, 2 = Flux upgrade
+kubectl -n gateway get gateway shared   # PROGRAMMED is True and it has an address
 git status --short                      # no uncommitted secrets or config
 ```
+
+The first run downloads every image, so it is slow. A layer may time out and retry every 2 minutes. That is normal as
+long as pods keep becoming ready.
 
 ## Troubleshooting
 
@@ -199,5 +217,6 @@ git status --short                      # no uncommitted secrets or config
 | `bootstrap is not available yet` | The node is still booting | Wait for the log message in step 5, then retry |
 | etcd stays in `Preparing` | It is waiting for `bootstrap`, not stuck | Run `bootstrap` |
 | Node `NotReady`, CoreDNS `Pending` | No CNI yet | Step 6 |
+| Gateway has no address, or new routes are ignored | Cilium's operator started without the Gateway API | [recover-cluster.md](recover-cluster.md), section 3 |
 
 Regenerating Talos secrets is only safe while no node uses them. On a running cluster, restore the key instead.
