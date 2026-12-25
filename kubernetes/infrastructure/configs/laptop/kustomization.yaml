@@ -8,6 +8,7 @@ resources:
   - ip-pool.yaml
   - r2-credentials.sops.yaml
   - postgres-backup.yaml
+  - healthchecks.sops.yaml
 patches:
   - target:
       kind: HelmRelease
@@ -27,3 +28,27 @@ patches:
             isWALArchiver: true
             parameters:
               barmanObjectName: r2
+  # Ping healthchecks.io while alerting works; it sends a message when the pings stop
+  - target:
+      kind: HelmRelease
+      name: monitoring
+    patch: |
+      - op: add
+        path: /spec/values/alertmanager/config/route/routes/0
+        value:
+          receiver: healthchecks
+          matchers:
+            - alertname = "Watchdog"
+          group_wait: 0s
+          group_interval: 1m
+          repeat_interval: 4m
+      - op: add
+        path: /spec/values/alertmanager/config/receivers/-
+        value:
+          name: healthchecks
+          webhook_configs:
+            - url_file: /etc/vm/secrets/healthchecks/ping-url
+              send_resolved: false
+      - op: add
+        path: /spec/values/alertmanager/spec/secrets/-
+        value: healthchecks
