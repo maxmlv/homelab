@@ -11,8 +11,11 @@ spec:
   parentRefs:
     - name: shared
       sectionName: http
+    - name: shared
+      sectionName: home-http
   hostnames:
     - "*.home.maxmlv.dev"
+    - home.maxmlv.dev
   rules:
     - filters:
         - type: RequestRedirect

@@ -9,6 +9,7 @@ spec:
   secretName: wildcard-home-tls
   dnsNames:
     - "*.home.maxmlv.dev"
+    - home.maxmlv.dev
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt-production
