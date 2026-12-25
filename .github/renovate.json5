@@ -89,7 +89,6 @@
     {
       description: "Can cut off all networking, so only on request",
       matchPackageNames: ["cilium", "kubernetes-sigs/gateway-api"],
-      matchUpdateTypes: ["major", "minor"],
       dependencyDashboardApproval: true,
     },
     {
