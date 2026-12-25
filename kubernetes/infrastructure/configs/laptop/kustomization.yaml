@@ -52,3 +52,13 @@ patches:
       - op: add
         path: /spec/values/alertmanager/spec/secrets/-
         value: healthchecks
+  # Tailscale's route points to this address, so it must not change
+  - target:
+      kind: Gateway
+      name: shared
+    patch: |
+      - op: add
+        path: /spec/infrastructure
+        value:
+          annotations:
+            lbipam.cilium.io/ips: 10.10.10.231
