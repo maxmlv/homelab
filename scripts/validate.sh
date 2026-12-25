@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # Keep in step with the versions the clusters run.
-FLUX_VERSION=2.9.6
+FLUX_VERSION=2.10.2
 KUBERNETES_VERSION=1.37.1
 # Commit of datreeio/CRDs-catalog, which has the schemas for Cilium and other operators.
 CRDS_CATALOG_REF=949aa8790a8382b195262b7b0655f7c91989fb62
