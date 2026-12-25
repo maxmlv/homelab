@@ -94,6 +94,37 @@ spec:
             memory: 32Mi
           limits:
             memory: 128Mi
+    additionalVictoriaMetricsMap:
+      homelab:
+        groups:
+          - name: homelab
+            rules:
+              - alert: FluxNotReady
+                expr: flux_ready == 0
+                for: 20m
+                labels:
+                  severity: warning
+                annotations:
+                  description: >-
+                    {{ $labels.customresource_kind }} {{ $labels.namespace }}/{{ $labels.name }}
+                    has not been ready for 20 minutes
+              - alert: PostgresBackupFailing
+                expr: postgres_archiving_ok == 0 or postgres_last_backup_ok == 0
+                for: 30m
+                labels:
+                  severity: warning
+                annotations:
+                  description: >-
+                    Backups of Postgres {{ $labels.namespace }}/{{ $labels.name }} are failing
+              - alert: PostgresBackupTooOld
+                expr: time() - max by (namespace, name) (postgres_last_backup_timestamp_seconds) > 36 * 3600
+                for: 1h
+                labels:
+                  severity: critical
+                annotations:
+                  description: >-
+                    The last full Postgres backup in {{ $labels.namespace }} is
+                    {{ $value | humanizeDuration }} old
     alertmanager:
       config:
         route:
@@ -144,6 +175,10 @@ spec:
                   {{- $url := "" }}
                   {{- if match "^Kube(Pod|Container|Deployment|StatefulSet|DaemonSet|Job)" $name }}
                   {{- $url = print $book "#pods-are-not-ready" }}
+                  {{- else if match "^Flux" $name }}
+                  {{- $url = print $book "#a-deploy-failed" }}
+                  {{- else if match "^PostgresBackup" $name }}
+                  {{- $url = print $book "#postgres-backups-are-failing" }}
                   {{- else if match $node $name }}
                   {{- $url = print $book "#the-node-is-overloaded" }}
                   {{- else if match $disk $name }}
@@ -234,6 +269,114 @@ spec:
           limits:
             memory: 128Mi
     kube-state-metrics:
+      # Also report the status of Flux and Postgres backups, for the alert rules below
+      rbac:
+        extraRules:
+          - apiGroups:
+              - kustomize.toolkit.fluxcd.io
+              - helm.toolkit.fluxcd.io
+              - source.toolkit.fluxcd.io
+              - postgresql.cnpg.io
+              - barmancloud.cnpg.io
+            resources:
+              - kustomizations
+              - helmreleases
+              - gitrepositories
+              - clusters
+              - objectstores
+            verbs: [list, watch]
+          - apiGroups: [apiextensions.k8s.io]
+            resources: [customresourcedefinitions]
+            verbs: [list, watch]
+      customResourceState:
+        enabled: true
+        config:
+          kind: CustomResourceStateMetrics
+          spec:
+            resources:
+              - groupVersionKind:
+                  group: kustomize.toolkit.fluxcd.io
+                  version: v1
+                  kind: Kustomization
+                metricNamePrefix: flux
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: ready
+                    help: Whether the last deploy or download worked
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, conditions, "[type=Ready]", status]
+              - groupVersionKind:
+                  group: helm.toolkit.fluxcd.io
+                  version: v2
+                  kind: HelmRelease
+                metricNamePrefix: flux
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: ready
+                    help: Whether the last deploy or download worked
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, conditions, "[type=Ready]", status]
+              - groupVersionKind:
+                  group: source.toolkit.fluxcd.io
+                  version: v1
+                  kind: GitRepository
+                metricNamePrefix: flux
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: ready
+                    help: Whether the last deploy or download worked
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, conditions, "[type=Ready]", status]
+              - groupVersionKind:
+                  group: postgresql.cnpg.io
+                  version: v1
+                  kind: Cluster
+                metricNamePrefix: postgres
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: archiving_ok
+                    help: Whether changes are being uploaded to the backup storage
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, conditions, "[type=ContinuousArchiving]", status]
+                  - name: last_backup_ok
+                    help: Whether the last full backup worked
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, conditions, "[type=LastBackupSucceeded]", status]
+              - groupVersionKind:
+                  group: barmancloud.cnpg.io
+                  version: v1
+                  kind: ObjectStore
+                metricNamePrefix: postgres
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: last_backup_timestamp_seconds
+                    help: When the last successful full backup ran
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, serverRecoveryWindow]
+                        labelFromKey: server
+                        valueFrom: [lastSuccessfulBackupTime]
       resources:
         requests:
           cpu: 10m

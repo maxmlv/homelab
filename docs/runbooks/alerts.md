@@ -53,6 +53,47 @@ kubectl -n <namespace> logs <pod> --previous       # the log from before the las
 
 If a commit caused it: [recover-cluster.md](recover-cluster.md), section 1.
 
+## A deploy failed
+
+`FluxNotReady`: Flux couldn't apply something from git. Running apps normally keep their old version.
+
+```bash
+flux get all -A --status-selector ready=false
+flux events
+```
+
+Read the message of the **first** broken layer: `infra-controllers`, then `infra-configs`, then `apps`. A layer
+that says `dependency … is not ready` is only waiting for the one before it.
+
+| Message | What to do |
+|---|---|
+| An error in a file | Fix it in git, or revert the commit |
+| `timeout` or `context deadline exceeded` | Often a slow download or an overloaded node. Flux retries by itself |
+| A HelmRelease has used up its retries | Fix the cause, then `flux reconcile helmrelease <name> -n <namespace> --reset` |
+| `failed to checkout` on the GitRepository | No internet, GitHub is down, or the deploy key was removed |
+
+More: [recover-cluster.md](recover-cluster.md), section 1.
+
+## Postgres backups are failing
+
+The database still works, but new data isn't safe. Don't rebuild the cluster until this is fixed.
+
+```bash
+kubectl -n database get backup
+kubectl -n database describe cluster postgres | grep -A40 'Conditions:'
+kubectl -n database logs postgres-1 -c plugin-barman-cloud --tail=50
+```
+
+| Cause | What to do |
+|---|---|
+| `AccessDenied` or `403` | The R2 key expired or was deleted. Create a new one and update `r2-credentials.sops.yaml` |
+| Timeouts | No internet. It continues by itself |
+| `Expected empty archive` | The archive folder belongs to another cluster: [recover-cluster.md](recover-cluster.md), section 5.4 |
+| `PostgresBackupTooOld` after the VM was off for days | Wait an hour. The missed backup runs after the start |
+
+After fixing it, take a backup by hand: [recover-cluster.md](recover-cluster.md), section 5.2, with a new name. If
+archiving is broken for long, the change log fills the disk: [A disk is filling up](#a-disk-is-filling-up).
+
 ## The node is overloaded
 
 The VM has little memory. A shortage looks like a **busy disk**, because Linux drops files from memory and reads them
