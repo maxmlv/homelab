@@ -4,7 +4,7 @@ metadata:
     name: gatus-telegram
 stringData:
     TELEGRAM_BOT_TOKEN: ENC[AES256_GCM,data:abWuyReeoW7m27oXbJeN9yTF28KthYkAIo9OoTnqmm4IQ+Me2bLX6FO3RWpeDA==,iv:tegqbfCxefYcvr68hvLr4ELbbIIIZgonpyEMPD4y5Z0=,tag:MxCVDiGsbppBQA5PdnfY0g==,type:str]
-    TELEGRAM_CHAT_ID: ENC[AES256_GCM,data:WnB6jbHyLrYQ,iv:SsghL1XY+4GTHdvKj2Aha2E3KSrRY4CMbROML/RSXMI=,tag:Hr1GKEBXbvm/an+E74JQlQ==,type:str]
+    TELEGRAM_CHAT_ID: ENC[AES256_GCM,data:quIkgDZm8C3S6v4=,iv:K1QJFlBVV7JfyfJ+Nno+A91AV2EII++X7QftkmGn+zg=,tag:daAv88ZS1wi2Y5ucABc68w==,type:str]
 sops:
     age:
         - enc: |
@@ -26,6 +26,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-25T13:28:22Z"
-    mac: ENC[AES256_GCM,data:i55Dc7+SQpanRCSG72hMyWJCAH9GaLeVM5yknbeYVr8/wf+Qxi68B67Ipbpe+oBsal3JddPQcNmmNStJVe3LJCmJNMCDMMQWoijVRA0T+TcmJFjrpW14XkJwAEDNn84Se9A2+R4OONT79oMN8dMF0eipaOCQLQcjU/ik2I5guE4=,iv:G0GL4zlUbLubw/fLVOhHK8nrXwZyAz1PVh0iQO3aBbY=,tag:nQYvYUuj9JSfG8Az4SAZIQ==,type:str]
+    lastmodified: "2026-12-25T16:46:28Z"
+    mac: ENC[AES256_GCM,data:z1ZHzdd+ucjH8Q8Z5TtfAg0B1UeMYNR6COykbxFMCDYv+mX8QZpniBjasx6oZpf5ZCTudQTJWXencqP7aiKV/M9o9dZs1K/NBHCwlrC/0VDZgf5UggjY1610EgjTF7KIfjmSa4CKUy23yQgfd0zQ/6eCVjkS05eZPCj5Kun6LAI=,iv:0QB1vrppwiRaQMbr/O5eVtMytwxX2M3lcSenIJAA1uM=,tag:BZwzoYcF5+Z6eNGEuEYrNQ==,type:str]
     version: 3.13.3

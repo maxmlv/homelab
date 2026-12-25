@@ -5,7 +5,7 @@ metadata:
     namespace: monitoring
 stringData:
     bot-token: ENC[AES256_GCM,data:SL+j/0TVvV5rS9lDgdVQxSV3JlAJwr1NayIgH9oc+5hbb5rOCkPqEGufi2JbRg==,iv:bMFHBiEttROB+q5Vn/l/DW83blcpmvC8Ow3f2IGhHaE=,tag:niWA7hZvnex/1pQu1ToC2g==,type:str]
-    chat-id: ENC[AES256_GCM,data:pTegdgng3V5C,iv:OY8iRI3dTzJ1NY0sbcGQL01IMsNHvo1RFtGSMn89CCk=,tag:uhADjVwBS+6uTa8ugfiUlQ==,type:str]
+    chat-id: ENC[AES256_GCM,data:4dK9iuNHqYuKltk=,iv:3seCIVPYCy/xhq6kPOl7oiCBSm8WpObA/sG4TO0tILc=,tag:tEVtoqB2NV0W0aLQXv0InQ==,type:str]
 sops:
     age:
         - enc: |
@@ -27,6 +27,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-24T18:51:28Z"
-    mac: ENC[AES256_GCM,data:eSGT6HVGPbe73kyU2qdErN/c3CtqRKxs2Y0O8ECMp/IBjYz7IE6bD73E6JCLzTEUP/uMaXlgdI0MrfBarpYXLEWXj7EiM/ta91VitevWcf2TbK/S2pF5hzuHNW847a7Pb6mgv5L7G8wN92f2Gjew3B5Q+uSx1ofhvq4JyodYoQE=,iv:/tYtXDnxwSNMbGItaAIPZO9Nifq6CAr6DQ+AJVjUMKs=,tag:5e8wtXWrjoKzd1Sq74XJVA==,type:str]
+    lastmodified: "2026-12-25T16:46:14Z"
+    mac: ENC[AES256_GCM,data:hl4B34gLgEEDsier+Znh6jfO9AsxSSbqetN8S3D/AP5WMBSmP0i5PNbAK2ReghC8QvfsBqzrvpTRvi7p9SDtGNCkUn3hcsrKaehdK/dPwEP3rIXGIEnz0bj+1a0ucPCdk3Vul1odHu9wMsWrhpsHkO/DN4heDjs5tMJrVO4Mqrw=,iv:HmTqft5Z8ooUyvAGAtZDZpxPkasqL34fpunMlpnKnMw=,tag:g1uOXBvo/QF8e88ZPrm0qg==,type:str]
     version: 3.13.3
