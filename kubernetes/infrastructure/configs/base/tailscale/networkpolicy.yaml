@@ -27,3 +27,8 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    # Apps behind the gateway, which checks this policy too
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
