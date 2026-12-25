@@ -20,6 +20,37 @@ endpoints:
     alerts:
       - type: telegram
 
+  # Has fresh data, so both VictoriaMetrics and vmagent work
+  - name: VictoriaMetrics
+    group: Monitoring
+    url: http://vmsingle-monitoring.monitoring:8428/api/v1/query?query=count(up%3D%3D1)
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data.result[0].value[1] > 0"
+    alerts:
+      - type: telegram
+
+  # The always-firing Watchdog alert is present, so vmalert works
+  - name: vmalert
+    group: Monitoring
+    url: http://vmsingle-monitoring.monitoring:8428/api/v1/query?query=count(ALERTS%7Balertname%3D%22Watchdog%22%7D)
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data.result[0].value[1] > 0"
+    alerts:
+      - type: telegram
+
+  - name: Alertmanager
+    group: Monitoring
+    url: http://vmalertmanager-monitoring.monitoring:9093/-/healthy
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: telegram
+
   - name: Pocket ID
     group: Platform
     url: https://id.home.maxmlv.dev/.well-known/openid-configuration
