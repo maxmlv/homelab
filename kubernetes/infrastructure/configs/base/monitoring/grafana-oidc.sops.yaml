@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: grafana-oidc
+    namespace: monitoring
+stringData:
+    GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ENC[AES256_GCM,data:vqGXGn4/pQ9R5GuRQqnAt6xTMVqkSO1H9r8i9ZcXAxQMBXEK,iv:+VIL01LijkmITQOLkFuyhKLbMjqiAl7vzakqYujMlvI=,tag:CAI0ifi2odLkVc61kQMj2g==,type:str]
+    GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ENC[AES256_GCM,data:6GI97/NgN9siajzL7RiF7M6U18JwFZ5MbnyEXG/9TU7aN6Oup4/H,iv:imYTOaMH0GZ4pKtjiYENYZJBoX2nbhDOFkLKTieQsKA=,tag:PWU5uXBxmnhj2yw3Z5vbPQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLYkNTeFVrRy9JaEtoZGdT
+            TEtxUzVkZU0wdVR1cXg2Zm9xY1JOR2J5eDJRCk5XNFluZ1NVMzRuWitwWnN2aVN5
+            UUoyd0poM3VoTXlHM0FGNUhKR2c0K1kKLS0tIEdXQUQrTW1ndjBibUJNUWdRZ1lQ
+            YWRscFM1V2k1YlJHVFdXTXFPMVZ1eHcKl+g4s1cWoEgsY8F2c7ZPBxvQubQaOSqj
+            e+Rn9kB+B6MyC7QTQ3kp2UBGzq049RKFCtVzIc3NBDIvbk28T1wrAg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4Qk5rZUR5bFNYRmIrMit3
+            eFRWK0VvK2pIM2M3ZlVoUDJvMUNMNjExT0VjCmxKbHRhOUtPYTAxWXRwQU1kS21X
+            eExpamtkQmdHT3kxeC9uQSs3S1k4ZlEKLS0tIGlXY1JDMXdQZmFPS0dXSVh1Nkda
+            T1Q5NWlZcEgxbkFia3BSQ3VzVGlkaWcKc7YOKz8SN3grGlqSsdw5mJZ/3tbDY1Y/
+            Pcn6EGOG/Mfqkdj76W6jWpHFyrBgHJk9LObcCxHohk99ZbEWrWak/Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T10:56:25Z"
+    mac: ENC[AES256_GCM,data:DdnOvZ1IWMF8RN1i8MJ3zSxZkKJKCFcQd5w2wDqqTPtfGYotHuREqR77PwihNXxRjVQ3yJ+LzaQVWcHuDMr5IuAZ8x1HYCOG/gipsHcEBusT3asKG+SVgU/994NbSYjENWG4zmKMR+GGvJfFhaQ0enfVIRgm0OMmywRtlQaKALY=,iv:54NODTkiMa3ibnqJuQVu+XtU1aYDH+bz+pxSNderWZA=,tag:D10S1ik7nywQSfpTGZIp8g==,type:str]
+    version: 3.13.3
