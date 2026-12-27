@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: healthchecks
+    namespace: monitoring
+stringData:
+    ping-url: ENC[AES256_GCM,data:xAQt5fqhIJVzKXTPPm4L7IdlHxBVPu/Uv++ConDXEicdAzTe2+zET4Cp9ghF98R509edQYS5i/k=,iv:JCLsD961iVT9CB+Jsi3D++aSYdvsi3Itg5odQRIYg9Y=,tag:ojfz74oRXz1HrhquDGruXA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBkUEFONXZ1YXRRYVAycmpw
+            M0RPV3ZBbWplYlNZV05JczNhc0FwNzdqWlhRCkpnclp4SUZVR2NIY05BM0JxdnR3
+            VW9BODlJcVJSaDB0RW1IbThYOW02LzAKLS0tIHh1NnJ1bUxIMEk1OEVnbWZZTXdz
+            bTZNSXZUSWlnL1FGVkpZZkEvdEp6M3MKaNBgHWuH8Yj1W8U38eBEuhP3jNCxVSsQ
+            dRmj+uecgRAfNgMyqVm5K/oOBGO+cH+2tCXJB18rSoPaAndyuFdn6w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1ZjJudlJZcHdBb1poRG1U
+            UzVkTlluQWtDT3c0R1JYN0tBM24ySHBzRmhRCmExUElNV3VhUmVLRDlSbWJ4YU05
+            bTBRUVNrR3FuNXpscU5EK0ZoaDhITGsKLS0tIExuS1Q4WUk3dW5vclF5eEw4TzBE
+            UXRyQ2pwVE9QaWNxcjZURkJjY2ZZeE0KZLSlT+QhH9VF6QyAahEPJuqvkgo2iYqB
+            WQSVpZLn3lLwJSHZf9wWdrIST8cEzivKPQ/AggUynqqhP5lqEnfFtg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T14:31:00Z"
+    mac: ENC[AES256_GCM,data:AdirvTUDYUwmCx/23/vC5Znm0KtvTqM61XV8q2o2lJ2R1LoYw6MvHsFSLUxkzNg7ptxF0CVXkH/3naLCftZf9PmsHQ2bgw+b80yXuPo4Vwngl1rk17tsHmE8tKc6IGjg72zJ+Lv31Jvow5RHFo7H/BBpbO8GqZ3hxYMRrXNbQXY=,iv:FF9yDUtMx2yg3qb+8no6FDbY7D9DqLtoPjEXpEv9BPY=,tag:RD9m0/cNvqtkrxCZp6x4Nw==,type:str]
+    version: 3.13.3

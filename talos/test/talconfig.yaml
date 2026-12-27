@@ -32,3 +32,11 @@ nodes:
     nameservers:
       - 1.1.1.1
       - 9.9.9.9
+    userVolumes:
+      - name: local-path-provisioner
+        volumeType: partition
+        provisioning:
+          diskSelector:
+            match: "!system_disk"
+          minSize: 10GB
+          grow: true
