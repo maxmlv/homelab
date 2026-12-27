@@ -3,6 +3,10 @@ crds:
   enabled: true                     # install cert-manager's CRDs
   keep: true
 
+# Check DNS challenges through public resolvers; the home network can't reach the domain's own DNS servers
+dns01RecursiveNameserversOnly: true
+dns01RecursiveNameservers: 1.1.1.1:53,9.9.9.9:53
+
 resources:                          # the main controller
   requests:
     cpu: 10m
