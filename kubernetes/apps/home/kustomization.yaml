@@ -31,3 +31,19 @@ patches:
         value:
           name: GATEWAY_IP
           value: 192.168.0.201
+  # Jellyfin converts video on the graphics card
+  - target:
+      kind: Deployment
+      name: jellyfin
+    patch: |
+      - op: add
+        path: /spec/template/spec/runtimeClassName
+        value: nvidia
+      - op: add
+        path: /spec/template/spec/containers/0/resources/limits/nvidia.com~1gpu
+        value: 1
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NVIDIA_DRIVER_CAPABILITIES
+          value: compute,video,utility

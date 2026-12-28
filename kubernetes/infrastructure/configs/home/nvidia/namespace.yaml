@@ -1,0 +1,8 @@
+---
+# Privileged, because the plugin works in the node's own folders
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nvidia-device-plugin
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

@@ -6,6 +6,7 @@ resources:
   - ../base
   - ../base/tailscale
   - ip-pool.yaml
+  - nvidia
   - healthchecks.sops.yaml
   - r2-credentials.sops.yaml
   - postgres-backup.yaml

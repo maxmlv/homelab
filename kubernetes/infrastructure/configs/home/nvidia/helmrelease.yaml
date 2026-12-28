@@ -1,0 +1,31 @@
+---
+# Tells Kubernetes about the graphics card, so a pod can ask for it with nvidia.com/gpu
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nvidia-device-plugin
+  namespace: nvidia-device-plugin
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: nvidia-device-plugin
+      version: 0.20.2
+      sourceRef:
+        kind: HelmRepository
+        name: nvidia-device-plugin
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    strategy:
+      name: RetryOnFailure
+  values:
+    runtimeClassName: nvidia
+    affinity: null  # the chart looks for node labels that another tool would set. The only node here has the card
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
