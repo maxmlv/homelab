@@ -88,19 +88,12 @@ nodes:
             match: volume.name == "ext4" && volume.partition_label == "primary" && disk.transport == "sata"
         mount:
           disableAccessTime: true
+      # Talos 1.14 has a newer KernelModuleConfig for this, but talhelper 3.1.17 doesn't know it yet
       - |-
-        apiVersion: v1alpha1
-        kind: KernelModuleConfig
-        name: nvidia
-        ---
-        apiVersion: v1alpha1
-        kind: KernelModuleConfig
-        name: nvidia_uvm
-        ---
-        apiVersion: v1alpha1
-        kind: KernelModuleConfig
-        name: nvidia_drm
-        ---
-        apiVersion: v1alpha1
-        kind: KernelModuleConfig
-        name: nvidia_modeset
+        machine:
+          kernel:
+            modules:
+              - name: nvidia
+              - name: nvidia_uvm
+              - name: nvidia_drm
+              - name: nvidia_modeset
