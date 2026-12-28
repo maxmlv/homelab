@@ -1,0 +1,13 @@
+---
+# Downloaded block lists, statistics and the query log
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: adguard
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

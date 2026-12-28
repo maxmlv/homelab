@@ -1,0 +1,31 @@
+# Login for the AdGuard Home web page
+apiVersion: v1
+kind: Secret
+metadata:
+    name: adguard-admin
+stringData:
+    password-hash: ENC[AES256_GCM,data:/pVNqNV24UWXy93RV48XWRa0nsKHdRGHrLeyI4WVfvybu8CFtScOoRrEamBJi5iEmMptZyON2gtta/Ky,iv:N2hubJam4ZzlCDDlzGhbO7S9IUQp0zkBGkFJ7ZsELK4=,tag:wxuhmaHE8VZ3bduNUzFEFg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmb0FNZlNrb2w4cm1vbmdN
+            TS9LNVd6Y1JudmNpUU0zendrNDQ4RU1ZUUhrCkpRZ0J2emlHSmFTZjdpMU9Db3hz
+            RzRGc2N2aENYQ3k2M3JMY3hNN1ZTSDgKLS0tIGJWK3p0TXFvaW04K2Z6WDNZVmdE
+            QloyQ0wzWld4cUZnUGhVZ3Z5NTB1MGcK8Ul2dyR2wmcvtrWrpXzhuzyTFgRygLYs
+            6Jy3SDMoN6ikLH4Y4aAgb888Q6D8LQEioYy0kaBu75EfqJYxbW81aQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3UnZpdG16S2pqdHAyWEwy
+            UDNWVmhTZG8rYlpIVkhlQkQwbnphaFRYWXo0CkhYTWpJaExxSmxnMisxalFFTGJY
+            VVdSMkdjc1BDR2daV2NjWUpqbjBtUW8KLS0tIDhMOVVGR1dKUkhjMVdVU1ArMWJV
+            T3krMDJuNHhKMm1uRmtDV2NpaWZkWDgKLIb3jQLP33kwl3M/jOBrpGlo/0FMC6J+
+            LGmyEMmSpmHCMENWSYVghVxNrjqJYpfb0sTXbKR6HLd/VPYFfKkuXA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-28T11:31:41Z"
+    mac: ENC[AES256_GCM,data:oiVD92V1S6K6cvTQg+S64p470cSPGOwV53keAdi97lnzNpNQF/nmjuMzn2+3E91P4BIfd+J/RkF189WYe9BUMP5EY3jV6XnH+K+4IKod6VEEiq4OVEHgakPd4gguG69ys3uioWYlZN7nFdvblWEPU2Da4bK9lrQIaM2dX//8Fes=,iv:tsogY/5aN1Mr7LrVFHXXRdxdh67FLZ1wMqPGnAI90vk=,tag:Zvv0DaWmj7T5M5YpMYUazg==,type:str]
+    version: 3.13.3

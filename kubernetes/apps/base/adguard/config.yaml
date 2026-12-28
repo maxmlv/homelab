@@ -1,0 +1,27 @@
+---
+# AdGuard Home settings. Changes made in the web page are lost at the next restart, so change them here.
+http:
+  address: 0.0.0.0:3000
+users:
+  - name: admin
+    password: ADMIN_PASSWORD_HASH      # filled in when the pod starts
+dns:
+  port: 5353
+  upstream_dns:
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.quad9.net/dns-query
+  bootstrap_dns:
+    - 1.1.1.1
+    - 9.9.9.9
+  ratelimit: 0                         # only the home network can reach it
+  use_private_ptr_resolvers: false
+querylog:
+  interval: 168h
+statistics:
+  interval: 168h
+filters:
+  - id: 1
+    enabled: true
+    name: AdGuard DNS filter
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+schema_version: 35

@@ -6,4 +6,15 @@ resources:
   - ../base/pocket-id
   - ../base/gatus
   - ../base/homepage
+  - ../base/adguard
   - tailscale-connector.yaml
+patches:
+  # Devices use this address as their DNS server, so it must not change
+  - target:
+      kind: Service
+      name: adguard-dns
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          lbipam.cilium.io/ips: 192.168.0.232
