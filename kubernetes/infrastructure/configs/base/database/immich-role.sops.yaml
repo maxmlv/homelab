@@ -1,0 +1,45 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: immich-role
+    namespace: database
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:/hvAWnDZ,iv:bFff7bJCmuqigYRCN4q0DXRXaoNV9Q5a3sUS9jyuBBo=,tag:jOmMJcYPahud1KJSLJD+CQ==,type:str]
+    password: ENC[AES256_GCM,data:vNayts9+NEVpOMO5TnWDX8qr7chafQaSkMYtWIxTqkfu19kcLtJkm3th8nTXyGw0joDQgdXSmmIuemzfQRoq8w==,iv:AbrfU59YilcyXCyhKHlJ/0G9nCmcP9ITW/amB5Oyu8o=,tag:k2FfYxEyiyPJf/69mbeZCw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLdnllaGpBWE9lWG0wRjhY
+            N05rdmhvaE5aR2hQZGEzTGRza3RpL3pzQ1ZjCkUwU2JSR3pHZC92OTRlbmpqUkl0
+            dzh2ejBlZWNVK0NoS3VaMTE2Z2ZoK28KLS0tIENhbzZGQTlRcTVkZHE3a3ZFcjho
+            RUQvZ3ZHNmxINDRnNVo0RDFIRlpiUkUKIW+CPS11s7aJUWBy8he7QaprxFCsK7kd
+            aUZc4k7nk/AAXgihTRYhdFS6WEvkOp9nIjHuOsyilmXxqT8sdjrnkg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vsg4k9vuhpq0jcx90g5g7djd5du3j0whaj3sfetdlhm2j78q95fsm0hlhh
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqejVxaTRTK0lEdE52MEpF
+            S2Q0NVJyTUFSZUovWGtnUkVudDF5ZkVDM2lnCmovNWFXR3FwMXZDcyt1NnArWnJV
+            LzVOdENuR0ZOZmhwUnpRUmU5TWgxdFEKLS0tIGtobFFzZjJsbFIydFVJYTNDMkFx
+            eXlVeWxOVDVVSGd1VE1mZHBqQ25uMDAKYODcEJXlYGOJ4M//Q1lWcbrx1QyZWxcz
+            rt5Xn7bVJM6WeuXFxVwPXopJlxA3f8DgF5PlKUYKJSefignAK5nEdg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19vfy7gm3q8fwp9zcmyk5e3evvxcaydngchg3yd0m05t4tzeljppsux8efp
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqN3VUOTUyblUrSktDVUl5
+            UFZxN0JZUitNNEdjWWd6ZUtSbVNWS1N4cWtvCndZV2MvTGl1emtoY2Zwb3pDWkxF
+            SGZoWmZMOXB0bEFyTkVoV2lCQm9lcUUKLS0tIEpLa1NWR2Q2eCt5QzBBZVJPODNU
+            S25mU25wU3BzZGpnZWZ0Wno1RTludUEKl/+lF53ivL8WZKRUeVkHev+rayGJgv6K
+            E4wTi/hdLGzeVsvBt0YAII7o0Jgj3voBFmzfUN907k0hkw3BcV85ng==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age19c2fklj6uqylnm67qzx0qy26aeg4u355p54uvc7xmx22mkvh64zqs8hffw
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-28T20:00:04Z"
+    mac: ENC[AES256_GCM,data:bQoqrQI3uCvoLNqaNzI+97E0YW3ulJfRlH7XxbpPyYZva2dHC56apGhy+epDhvZaHDOsJNJ+mbsgkV+M/gx5PjGZJuxoa8NCHafs+Qa+Yn+XAaDIfno/jtrXo9nFOZeQSZvVgPrY1epc5F9MI0ejNFnOnBAUMuJ17rgN09GPDk4=,iv:nL+ubJpoMjp75MfJy/8cRQmpcF8aIE6lSrhX0ZWK2WE=,tag:WaM16j6fM3tpk0b6bktGIA==,type:str]
+    version: 3.13.3

@@ -7,3 +7,5 @@ resources:
   - networkpolicy.yaml
   - pocket-id-role.sops.yaml
   - pocket-id.yaml
+  - immich-role.sops.yaml
+  - immich.yaml

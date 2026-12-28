@@ -1,0 +1,18 @@
+---
+# Database for Immich in the shared Postgres. Immich isn't a superuser, so the operator adds the search extensions
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: immich
+  namespace: database
+spec:
+  name: immich
+  owner: immich
+  cluster:
+    name: postgres
+  # In this order: vchord needs vector, and earthdistance needs cube
+  extensions:
+    - name: vector
+    - name: vchord
+    - name: cube
+    - name: earthdistance

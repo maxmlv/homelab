@@ -23,6 +23,16 @@ spec:
   values:
     runtimeClassName: nvidia
     affinity: null  # the chart looks for node labels that another tool would set. The only node here has the card
+    # Four pods can use the one card and take turns. Its memory (12 GB) is shared and not divided between them
+    config:
+      map:
+        default: |
+          version: v1
+          sharing:
+            timeSlicing:
+              resources:
+                - name: nvidia.com/gpu
+                  replicas: 4
     resources:
       requests:
         cpu: 10m
