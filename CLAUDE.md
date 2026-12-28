@@ -8,7 +8,7 @@ GitOps-managed Kubernetes homelab on Talos Linux, deployed with Flux. Public rep
 |---|---|---|---|---|
 | `homelab-test` | Hyper-V VM on the home PC | 192.168.0.11 | `talos/test/` | `kubernetes/clusters/test/` |
 | `homelab-laptop` (switched off since 2026-12-27) | libvirt/KVM VM on the laptop (network `homelab`, 10.10.10.0/24) | 10.10.10.11 | `talos/laptop/` | `kubernetes/clusters/laptop/` |
-| `homelab-home` (planned) | The real server, Phase 2 | API VIP 192.168.0.20 | `talos/home/` | `kubernetes/clusters/home/` |
+| `homelab` (planned) | The real server, Phase 2 | API VIP 192.168.0.20 | `talos/home/` | `kubernetes/clusters/home/` |
 
 Each cluster has its own `talconfig.yaml` and its own `talsecret.sops.yaml`. Clusters never share Talos secrets. Each cluster has its own age key (see `docs/adr/0005-one-age-key-per-cluster.md`); in `.sops.yaml`, specific rules go before general ones because the first match wins. All clusters share the platform definitions under `kubernetes/infrastructure/`, so a change there reaches every cluster.
 
