@@ -6,6 +6,9 @@ headerStyle: clean
 hideVersion: true
 disableUpdateCheck: true
 layout:
+  Media:
+    style: row
+    columns: 4
   Platform:
     style: row
     columns: 3

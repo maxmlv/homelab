@@ -1,0 +1,5 @@
+---
+# Finds apps by the gethomepage.dev annotations on their HTTPRoute
+mode: cluster
+ingress: false
+gateway: true

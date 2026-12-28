@@ -1,5 +1,5 @@
 ---
-# Homepage: reached through the gateway, and may only read the status page
+# Homepage: reached through the gateway, and may only read the status page and the Kubernetes API
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -29,4 +29,10 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
               protocol: TCP

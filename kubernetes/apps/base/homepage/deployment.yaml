@@ -14,7 +14,7 @@ spec:
       labels:
         app.kubernetes.io/name: homepage
     spec:
-      automountServiceAccountToken: false
+      serviceAccountName: homepage
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: homepage
 resources:
   - namespace.yaml
+  - rbac.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml
@@ -12,6 +13,7 @@ configMapGenerator:
   - name: homepage-config
     files:
       - config/bookmarks.yaml
+      - config/kubernetes.yaml
       - config/services.yaml
       - config/settings.yaml
       - config/widgets.yaml
@@ -20,5 +22,4 @@ configMapGenerator:
       - custom.css=
       - custom.js=
       - docker.yaml=
-      - kubernetes.yaml=
       - proxmox.yaml=
