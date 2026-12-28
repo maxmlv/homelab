@@ -78,9 +78,7 @@ spec:
               - matchPattern: "*"
     - toFQDNs:
         - matchName: huggingface.co
-        - matchPattern: "*.huggingface.co"
-        - matchPattern: "*.hf.co"
-        - matchPattern: "*.xethub.hf.co"
+        - matchPattern: "**.hf.co"  # any depth, the files come from names like us.aws.cdn.hf.co
       toPorts:
         - ports:
             - port: "443"
