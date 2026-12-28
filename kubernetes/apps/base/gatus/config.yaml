@@ -84,3 +84,28 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: telegram
+  # A normal name resolves, so AdGuard and its upstream servers work
+  - name: AdGuard DNS
+    group: Platform
+    url: adguard-dns.adguard.svc.cluster.local
+    interval: 1m
+    dns:
+      query-name: github.com
+      query-type: A
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+    alerts:
+      - type: telegram
+
+  # An ad domain gets an empty address, so blocking works
+  - name: AdGuard blocking
+    group: Platform
+    url: adguard-dns.adguard.svc.cluster.local
+    interval: 1m
+    dns:
+      query-name: doubleclick.net
+      query-type: A
+    conditions:
+      - "[BODY] == 0.0.0.0"
+    alerts:
+      - type: telegram

@@ -16,6 +16,10 @@
         icon: pocket-id.png
         href: https://id.home.maxmlv.dev
         description: Sign-in and passkeys
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: https://adguard.home.maxmlv.dev
+        description: DNS and ad blocking
 - Apps:
     - whoami:
         icon: mdi-account-question
