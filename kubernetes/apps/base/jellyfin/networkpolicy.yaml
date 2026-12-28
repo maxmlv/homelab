@@ -37,3 +37,12 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    # The Jellyfin Enhanced plugin searches Seerr and sends requests to it
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: seerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP
