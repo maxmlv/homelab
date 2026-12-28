@@ -26,10 +26,11 @@ crds_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRDS_CAT
 crds_catalog+="/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json"
 
 # Secrets are skipped because SOPS adds a field that strict mode rejects.
+# ReplicationSource is skipped because the catalog has an old VolSync schema without "exclude".
 check() {
   kubeconform -strict -summary \
     -kubernetes-version "$KUBERNETES_VERSION" \
-    -skip CustomResourceDefinition,Secret \
+    -skip CustomResourceDefinition,Secret,ReplicationSource \
     -schema-location default \
     -schema-location "$schemas/{{ .ResourceKind }}{{ .KindSuffix }}.json" \
     -schema-location "$crds_catalog" "$@"
