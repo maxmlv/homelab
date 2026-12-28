@@ -34,9 +34,12 @@ spec:
             - -ec
             - |
               apk add --no-cache 'openrgb=~1.1'
-              # The board has two outputs for lights. Zone 1 is the one for strips with 8 separate LEDs
-              openrgb --noautoconnect --device B760I --mode static --color 000000
-              openrgb --noautoconnect --device B760I --zone 1 --size 8 --mode static --color 000000
+              # The board has two outputs for lights. Zone 1 is for strips with 8 separate LEDs, and OpenRGB must know
+              # the 8 to turn them off. It remembers the number for the second command, which covers everything.
+              # Not "static": OpenRGB 1.1 can mix up its colors when it reads the setting back from this board
+              openrgb --noautoconnect --device B760I --zone 1 --size 8 --mode direct --color 000000
+              openrgb --noautoconnect --device B760I --mode direct --color 000000
+              openrgb --noautoconnect --list-devices
           env:
             - name: HOME
               value: /tmp
