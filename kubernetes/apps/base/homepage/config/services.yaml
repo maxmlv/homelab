@@ -25,3 +25,7 @@
         icon: mdi-account-question
         href: https://whoami.home.maxmlv.dev
         description: Test app
+    - Jellyfin:
+        icon: jellyfin.png
+        href: https://jellyfin.home.maxmlv.dev
+        description: Films, series and music

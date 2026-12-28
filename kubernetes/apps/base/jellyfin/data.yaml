@@ -1,0 +1,39 @@
+---
+# The media disk, mounted by Talos at /var/mnt/data. Each namespace that uses it needs its own volume
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: jellyfin-data
+spec:
+  capacity:
+    storage: 1Ti  # required, but not enforced for local volumes
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain  # deleting the claim never deletes the files
+  storageClassName: ""
+  claimRef:
+    namespace: jellyfin
+    name: jellyfin-data
+  local:
+    path: /var/mnt/data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/os
+              operator: In
+              values:
+                - linux
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: jellyfin-data
+  resources:
+    requests:
+      storage: 1Ti

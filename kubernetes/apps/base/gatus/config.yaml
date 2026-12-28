@@ -109,3 +109,13 @@ endpoints:
       - "[BODY] == 0.0.0.0"
     alerts:
       - type: telegram
+
+  - name: Jellyfin
+    group: Apps
+    url: https://jellyfin.home.maxmlv.dev/health
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram

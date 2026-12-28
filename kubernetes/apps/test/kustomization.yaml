@@ -7,6 +7,7 @@ resources:
   - ../base/gatus
   - ../base/homepage
   - ../base/adguard
+  - ../base/jellyfin
   - tailscale-connector.yaml
   - homelab-media.yaml
   - homelab-media-key.sops.yaml
