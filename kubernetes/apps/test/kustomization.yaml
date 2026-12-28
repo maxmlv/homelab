@@ -8,6 +8,8 @@ resources:
   - ../base/homepage
   - ../base/adguard
   - tailscale-connector.yaml
+  - homelab-media.yaml
+  - homelab-media-key.sops.yaml
 patches:
   # Devices use this address as their DNS server, so it must not change
   - target:
