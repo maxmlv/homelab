@@ -1,0 +1,39 @@
+---
+# Encrypted backup of Jellyfin's settings, database and artwork to Cloudflare R2, every day at 02:00 UTC.
+# If the server is off at that time, the backup runs after the next start
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  sourcePVC: jellyfin
+  trigger:
+    schedule: "0 2 * * *"
+  restic:
+    repository: jellyfin-backup
+    copyMethod: Direct  # local-path can't take snapshots, so the backup reads the live volume
+    exclude:
+      caches: true  # skips folders with a CACHEDIR.TAG file: subtitles and fonts taken out of the videos
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    pruneIntervalDays: 14
+    cacheCapacity: 1Gi
+    moverPodLabels:
+      app.kubernetes.io/component: backup
+    moverResources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 1Gi
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault

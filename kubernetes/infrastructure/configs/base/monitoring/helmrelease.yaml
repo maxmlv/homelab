@@ -125,6 +125,25 @@ spec:
                   description: >-
                     The last full Postgres backup in {{ $labels.namespace }} is
                     {{ $value | humanizeDuration }} old
+              - alert: AppBackupFailing
+                expr: app_backup_result{result="Failed"} == 1
+                for: 30m
+                labels:
+                  severity: warning
+                annotations:
+                  description: >-
+                    The last backup of {{ $labels.namespace }}/{{ $labels.name }} failed
+              - alert: AppBackupTooOld
+                expr: >-
+                  time() - (app_backup_last_success_timestamp_seconds or app_backup_created_timestamp_seconds)
+                  > 36 * 3600
+                for: 1h
+                labels:
+                  severity: critical
+                annotations:
+                  description: >-
+                    The last good backup of {{ $labels.namespace }}/{{ $labels.name }} is
+                    {{ $value | humanizeDuration }} old
     alertmanager:
       config:
         route:
@@ -179,6 +198,8 @@ spec:
                   {{- $url = print $book "#a-deploy-failed" }}
                   {{- else if match "^PostgresBackup" $name }}
                   {{- $url = print $book "#postgres-backups-are-failing" }}
+                  {{- else if match "^AppBackup" $name }}
+                  {{- $url = print $book "#app-backups-are-failing" }}
                   {{- else if match $node $name }}
                   {{- $url = print $book "#the-node-is-overloaded" }}
                   {{- else if match $disk $name }}
@@ -269,7 +290,7 @@ spec:
           limits:
             memory: 128Mi
     kube-state-metrics:
-      # Also report the status of Flux and Postgres backups, for the alert rules below
+      # Also report the status of Flux and of all backups, for the alert rules below
       rbac:
         extraRules:
           - apiGroups:
@@ -278,12 +299,14 @@ spec:
               - source.toolkit.fluxcd.io
               - postgresql.cnpg.io
               - barmancloud.cnpg.io
+              - volsync.backube
             resources:
               - kustomizations
               - helmreleases
               - gitrepositories
               - clusters
               - objectstores
+              - replicationsources
             verbs: [list, watch]
           - apiGroups: [apiextensions.k8s.io]
             resources: [customresourcedefinitions]
@@ -294,6 +317,35 @@ spec:
           kind: CustomResourceStateMetrics
           spec:
             resources:
+              - groupVersionKind:
+                  group: volsync.backube
+                  version: v1alpha1
+                  kind: ReplicationSource
+                metricNamePrefix: app_backup
+                labelsFromPath:
+                  name: [metadata, name]
+                  namespace: [metadata, namespace]
+                metrics:
+                  - name: created_timestamp_seconds
+                    help: When the backup was set up
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [metadata, creationTimestamp]
+                  - name: last_success_timestamp_seconds
+                    help: When the last backup finished
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, lastSyncTime]
+                  - name: result
+                    help: How the last backup ended
+                    each:
+                      type: StateSet
+                      stateSet:
+                        labelName: result
+                        path: [status, latestMoverStatus, result]
+                        list: [Successful, Failed]
               - groupVersionKind:
                   group: kustomize.toolkit.fluxcd.io
                   version: v1

@@ -11,6 +11,8 @@ resources:
   - tailscale-connector.yaml
   - homelab-media.yaml
   - homelab-media-key.sops.yaml
+  - jellyfin-backup.yaml
+  - jellyfin-backup.sops.yaml
 patches:
   # Devices use this address as their DNS server, so it must not change
   - target:

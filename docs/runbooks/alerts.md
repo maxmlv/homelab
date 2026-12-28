@@ -97,6 +97,24 @@ kubectl -n database logs postgres-1 -c plugin-barman-cloud --tail=50
 After fixing it, take a backup by hand: [recover-cluster.md](recover-cluster.md), section 5.2, with a new name. If
 archiving is broken for long, the change log fills the disk: [A disk is filling up](#a-disk-is-filling-up).
 
+## App backups are failing
+
+The apps still work, but their newest settings aren't safe. Older backups are still in R2.
+
+```bash
+kubectl get replicationsource -A                 # LAST SYNC is the last good backup
+kubectl -n <namespace> get replicationsource <app> -o jsonpath='{.status.latestMoverStatus.logs}'
+kubectl -n <namespace> get pods | grep volsync   # still running, or stuck?
+```
+
+| Cause | What to do |
+|---|---|
+| `Access Denied` or `403` | The R2 key expired or was deleted. Create a new one and update it with `sops edit` in every `*-backup.sops.yaml` |
+| `incorrect password` | `RESTIC_PASSWORD` was changed. Bring the old one back from git: without it, the old backups can't be opened |
+| `unable to create lock` | A backup was interrupted. Set `restic.unlock` of this ReplicationSource to a new value in git, such as the date |
+| Timeouts | No internet, or the network policy of the backup pods is wrong |
+| `AppBackupTooOld` after the server was off for days | Wait an hour. The missed backups run after the start |
+
 ## The node is overloaded
 
 The VM has little memory. A shortage looks like a **busy disk**, because Linux drops files from memory and reads them
