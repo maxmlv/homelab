@@ -1,0 +1,99 @@
+---
+# Turns off the lights that the mainboard controls. The board forgets this, so it runs at every start of the server
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lights-off
+  labels:
+    pod-security.kubernetes.io/enforce: privileged  # OpenRGB needs the board's light controller in /dev
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lights-off
+  namespace: lights-off
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lights-off
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lights-off
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      initContainers:
+        - name: openrgb
+          image: docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+          command:
+            - sh
+            - -ec
+            - |
+              apk add --no-cache 'openrgb=~1.1'
+              # The board has two outputs for lights. Zone 1 is the one for strips with 8 separate LEDs
+              openrgb --noautoconnect --device B760I --mode static --color 000000
+              openrgb --noautoconnect --device B760I --zone 1 --size 8 --mode static --color 000000
+          env:
+            - name: HOME
+              value: /tmp
+            - name: QT_QPA_PLATFORM
+              value: offscreen
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            privileged: true
+      containers:
+        # Does nothing. It keeps the pod alive, so Kubernetes doesn't run the step above again until the next start
+        - name: pause
+          image: registry.k8s.io/pause:3.10.1@sha256:278fb9dbcca9518083ad1e11276933a2e96f23de604a3a08cc3c80002767d24c
+          resources:
+            requests:
+              cpu: 1m
+              memory: 8Mi
+            limits:
+              memory: 16Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+---
+# May only download OpenRGB from Alpine's package server
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: lights-off
+  namespace: lights-off
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: cdn.alpinelinux.org
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

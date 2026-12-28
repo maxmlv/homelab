@@ -10,6 +10,7 @@ resources:
   - ../base/jellyfin
   - ../base/immich
   - tailscale-connector.yaml
+  - lights-off.yaml
   - homelab-media.yaml
   - homelab-media-key.sops.yaml
   - jellyfin-backup.yaml
