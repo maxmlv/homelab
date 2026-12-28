@@ -13,6 +13,15 @@ spec:
         - ports:
             - port: "8096"
               protocol: TCP
+    # Seerr signs people in with their Jellyfin account and checks which films are already there
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: seerr
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
   egress:
     - toEntities:
         - world
