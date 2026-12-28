@@ -1,21 +1,21 @@
 # Bootstrap a cluster
 
 Builds a single-node Talos cluster from nothing to managed by Flux. Written from the `homelab-laptop` bootstrap on
-2026-12-22 and used again for `homelab-test` on 2026-12-27. The commands show the laptop cluster. For another cluster,
-replace the names, IPs and paths.
+2026-12-22 and used again for `homelab-test` on 2026-12-27 and for the real server, `homelab`, on 2026-12-28. The commands
+show the laptop cluster. For another cluster, replace the names, IPs and paths.
 
-| Value | Laptop cluster | Test cluster |
-|---|---|---|
-| Cluster / context | `homelab-laptop` / `admin@homelab-laptop` | `homelab-test` / `admin@homelab-test` |
-| Node | `talos-laptop`, `10.10.10.11` | `talos-test`, `192.168.0.11` |
-| Network | libvirt `homelab`, gateway `10.10.10.1`, DHCP `.100–.199` | Home network, gateway `192.168.0.1`, DHCP `.100–.199` |
-| Fixed IPs | Gateway `10.10.10.231` | Gateway `192.168.0.231`, AdGuard `192.168.0.232` |
-| VM | libvirt | Hyper-V, disks on `D:` |
+| Value | Laptop cluster | Test cluster | Real server |
+|---|---|---|---|
+| Cluster / context | `homelab-laptop` / `admin@homelab-laptop` | `homelab-test` / `admin@homelab-test` | `homelab` / `admin@homelab` |
+| Node | `talos-laptop`, `10.10.10.11` | `talos-test`, `192.168.0.11` | `talos-home`, `192.168.0.10`, API VIP `192.168.0.20` |
+| Network | libvirt `homelab`, gateway `10.10.10.1`, DHCP `.100–.199` | Home network, gateway `192.168.0.1`, DHCP `.100–.199` | Home network, like the test cluster |
+| Fixed IPs | Gateway `10.10.10.231` | Gateway `192.168.0.231`, AdGuard `192.168.0.232` | Gateway `192.168.0.201`, AdGuard `192.168.0.202` |
+| VM | libvirt | Hyper-V, disks on `D:` | None, folder `talos/home/` |
 
 ## Order
 
 ```text
-age key → Talos secrets → VM → Talos config → etcd → Gateway API types + Cilium (by hand) → sops-age → Flux
+age key → Talos secrets → VM or USB stick → Talos config → etcd → Gateway API types + Cilium (by hand) → sops-age → Flux
 ```
 
 Cilium is installed by hand once. Flux normally manages it, but Flux's own pods can't start without a pod network.
@@ -72,7 +72,7 @@ git check-ignore -v talos/laptop/clusterconfig/talosconfig      # must print a .
 
 Commit `.sops.yaml`, `talconfig.yaml` and `talsecret.sops.yaml` before going on.
 
-## 3. VM
+## 3. VM or USB stick
 
 ### On the laptop (libvirt)
 
@@ -131,6 +131,34 @@ Start-VM talos-test
 The VM's console shows its DHCP address.
 
 To stop the VM, use `talosctl -n 192.168.0.11 -e 192.168.0.11 shutdown`, not "Turn Off" in Hyper-V.
+
+### On the real server
+
+Turn off every other cluster first. They use the same DNS names.
+
+```bash
+talhelper genurl image -c talos/home/talconfig.yaml      # address of the Secure Boot ISO
+```
+
+1. Write the ISO to a USB stick. In Rufus, choose the **DD image** mode.
+2. In the BIOS, enable Secure Boot, disable the automatic factory keys, and delete all Secure Boot variables. **System Mode**
+   must say **Setup**. "Restore factory keys" is the way back.
+3. Start from the stick and choose **Enroll Secure Boot keys: auto**. Don't touch anything after the restart.
+4. If another system starts instead, start the stick once more. On Linux, `sudo efibootmgr` lists the numbers, and
+   `sudo efibootmgr --bootnext <number>` uses one for the next start only.
+5. The screen must show **Maintenance** and **SECUREBOOT True**. If the drive holds an older Talos, choose **reset system disk**
+   in the menu first.
+
+Then check the disks, using the address on the screen. The config installs to the only NVMe drive and **wipes it**. The
+media disk must be listed as SATA:
+
+```bash
+export TMP_IP=192.168.0.1xx
+talosctl get disks --insecure -n $TMP_IP
+```
+
+Remove the stick once the node restarts from its own drive. Disk encryption uses the TPM together with Secure Boot, so
+turning Secure Boot off later locks the disks.
 
 ## 4. Apply the Talos config
 
@@ -227,7 +255,7 @@ git pull
 ## 9. Verify
 
 ```bash
-flux get kustomizations                 # all four Ready, same revision
+flux get kustomizations                 # all Ready, same revision
 flux get helmreleases -A                # cilium Ready
 helm history cilium -n kube-system      # 1 = manual install, 2 = Flux upgrade
 kubectl -n gateway get gateway shared   # PROGRAMMED is True and it has an address
@@ -242,6 +270,7 @@ long as pods keep becoming ready.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `sops: command not found` after `mise install` | mise isn't activated in the shell | Step 1 |
+| talosctl: `x509: certificate signed by unknown authority` | It still uses another cluster's context | `talosctl config merge`, then `talosctl config context <cluster>`, as in step 5 |
 | `Error getting data key: 0 successful groups required, got 0` | No private key matches the file's recipient | Compare `age-keygen -y` with `grep recipient`. Restore the matching key |
 | New secrets are encrypted to another cluster's key | A more general `.sops.yaml` rule matches first | Move the specific rule up, then encrypt again |
 | `homelab-laptop-talos-laptop.yaml: no such file` | `genconfig` failed or never ran, or wrong folder | Run `genconfig` and read its output |

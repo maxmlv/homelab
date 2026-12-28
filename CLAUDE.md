@@ -6,11 +6,13 @@ GitOps-managed Kubernetes homelab on Talos Linux, deployed with Flux. Public rep
 
 | Cluster | Where | Node IP | Talos config | Flux entry point |
 |---|---|---|---|---|
-| `homelab-test` | Hyper-V VM on the home PC | 192.168.0.11 | `talos/test/` | `kubernetes/clusters/test/` |
+| `homelab` | The real server, a bare-metal PC with an NVIDIA graphics card | 192.168.0.10, API VIP 192.168.0.20 | `talos/home/` | `kubernetes/clusters/home/` |
+| `homelab-test` (switched off since 2026-12-28) | Hyper-V VM on the home PC | 192.168.0.11 | `talos/test/` | `kubernetes/clusters/test/` |
 | `homelab-laptop` (switched off since 2026-12-27) | libvirt/KVM VM on the laptop (network `homelab`, 10.10.10.0/24) | 10.10.10.11 | `talos/laptop/` | `kubernetes/clusters/laptop/` |
-| `homelab` (planned) | The real server, Phase 2 | API VIP 192.168.0.20 | `talos/home/` | `kubernetes/clusters/home/` |
 
 Each cluster has its own `talconfig.yaml` and its own `talsecret.sops.yaml`. Clusters never share Talos secrets. Each cluster has its own age key (see `docs/adr/0005-one-age-key-per-cluster.md`); in `.sops.yaml`, specific rules go before general ones because the first match wins. All clusters share the platform definitions under `kubernetes/infrastructure/`, so a change there reaches every cluster.
+
+Never run two clusters at the same time: they use the same DNS names.
 
 The home network blocks DNS servers other than the router and public resolvers, so use public resolvers such as 1.1.1.1.
 
@@ -19,6 +21,8 @@ The home network blocks DNS servers other than the router and public resolvers, 
 - Talos v1.14.4, Kubernetes 1.37.1, single node, control plane schedulable
 - Cilium 1.20.6 as CNI with kube-proxy replacement (Talos KubePrism at `localhost:7445`), Hubble on. Managed by a Flux HelmRelease; values in `kubernetes/infrastructure/controllers/cilium/values.yaml` via a configMapGenerator with label `reconcile.fluxcd.io/watch: Enabled`
 - Flux 2.9.6, bootstrapped with a read-only deploy key (`--token-auth=false`)
+- App settings are on `local-path` volumes and backed up to R2 with VolSync, Postgres with barman. The media disk is mounted at
+  `/var/mnt/data` and isn't backed up
 - CLI versions are pinned in `mise.toml`. Use those versions; don't install tools another way.
 
 ## Repo layout
@@ -34,7 +38,9 @@ docs/adr/                            architecture decision records
 docs/runbooks/                       bootstrap / recovery procedures
 ```
 
-Flux layers per cluster: `infra-controllers` → `infra-configs` → `apps`, chained with `dependsOn` and `wait: true`. `infra-configs` and `apps` have SOPS `decryption` (secret `sops-age` in `flux-system`).
+Flux layers per cluster: `infra-controllers` → `infra-configs` → `apps`, chained with `dependsOn` and `wait: true`. The test and home
+clusters have a fourth layer, `media`, from the private `homelab-media` repo. Its apps are documented there, not here.
+`infra-configs`, `apps` and `media` have SOPS `decryption` (secret `sops-age` in `flux-system`).
 
 ## Hard rules
 
@@ -62,10 +68,12 @@ flux get kustomizations                        # layer status
 flux get helmreleases -A
 flux reconcile kustomization flux-system --with-source
 cilium status
+bash scripts/validate.sh                       # builds and checks all manifests, the same as CI
 ```
 
 Debugging Flux: walk the chain Kustomization → HelmRelease → HelmChart → HelmRepository until the first object with a real error.
 
 ## CI
 
-`.github/workflows/lint.yaml`: pre-commit (minus gitleaks) plus a full-history gitleaks scan that runs even if linting fails.
+`.github/workflows/lint.yaml`: pre-commit (minus gitleaks), `scripts/validate.sh`, and a full-history gitleaks scan that runs even if
+the other steps fail.

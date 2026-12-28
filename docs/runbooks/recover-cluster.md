@@ -1,7 +1,7 @@
 # Recover a cluster
 
 What to do when a cluster is broken. For a build from nothing, see [bootstrap-cluster.md](bootstrap-cluster.md).
-Examples use the laptop cluster. For another cluster, replace the names, IPs and paths.
+Sections 1 to 4 use the real server, section 5 a VM on the laptop. For another cluster, replace the names, IPs and paths.
 
 - Status: section 3 was used in the Cilium problems of 2026-12-25. The restore in section 5 was used on 2026-12-27, when
   `homelab-test` was rebuilt with the laptop's Postgres backup. The other sections are not yet rehearsed.
@@ -17,9 +17,9 @@ Find the first broken layer. Each one needs the layer above it in this table.
 
 | Check | If it fails |
 |---|---|
-| `virsh -c qemu:///system list` | Start the VM: `virsh -c qemu:///system start talos-laptop` |
+| Laptop: `virsh -c qemu:///system list` | Start the VM: `virsh -c qemu:///system start talos-laptop` |
 | Test cluster: `Get-VM` in PowerShell as administrator | Start the VM: `Start-VM talos-test` |
-| `talosctl -n 10.10.10.11 -e 10.10.10.11 health` | Section 4 or 5 |
+| `talosctl -n 192.168.0.10 -e 192.168.0.10 health` | Section 4 or 5 |
 | `kubectl get nodes` | `NotReady` usually means Cilium: section 3 |
 | `cilium status` | Section 3 |
 | `flux get kustomizations` | Controllers running: section 1. Flux missing: section 2 |
@@ -64,7 +64,7 @@ auto-discovery, so Flux saw no objects in git and pruned everything it managed.
 1. Fix the cause in git and push. Otherwise Flux prunes itself again.
 
    ```bash
-   ls kubernetes/clusters/laptop/      # no kustomization.yaml here
+   ls kubernetes/clusters/home/        # no kustomization.yaml here
    bash scripts/validate.sh
    ```
 
@@ -139,7 +139,7 @@ This needs an earlier snapshot. Nothing takes them automatically yet. To take on
 
 ```bash
 umask 077
-talosctl -n 10.10.10.11 -e 10.10.10.11 etcd snapshot ~/etcd-laptop-$(date +%F).db
+talosctl -n 192.168.0.10 -e 192.168.0.10 etcd snapshot ~/etcd-homelab-$(date +%F).db
 ```
 
 A snapshot contains every Kubernetes secret in readable form. Never put it in this repo.
@@ -147,10 +147,10 @@ A snapshot contains every Kubernetes secret in readable form. Never put it in th
 To restore, wipe only etcd's partition, then bootstrap from the snapshot. **This deletes the current cluster state:**
 
 ```bash
-talosctl -n 10.10.10.11 -e 10.10.10.11 reset \
+talosctl -n 192.168.0.10 -e 192.168.0.10 reset \
   --graceful=false --reboot --system-labels-to-wipe=EPHEMERAL
-talosctl -n 10.10.10.11 -e 10.10.10.11 service etcd      # wait for Preparing
-talosctl -n 10.10.10.11 -e 10.10.10.11 bootstrap --recover-from=<snapshot>.db
+talosctl -n 192.168.0.10 -e 192.168.0.10 service etcd      # wait for Preparing
+talosctl -n 192.168.0.10 -e 192.168.0.10 bootstrap --recover-from=<snapshot>.db
 ```
 
 `EPHEMERAL` also holds pod data and logs, so anything stored on the node's `/var` is lost.
@@ -167,6 +167,19 @@ This wipes the VM and brings everything back from git and the Postgres backup. W
 | Postgres: Pocket ID users, passkeys and OIDC clients | The backup in Cloudflare R2 |
 | Certificate, DNS records, Tailscale connection | Created again automatically |
 | **Lost:** metrics, logs, and anything changed by hand in Grafana | Not backed up, on purpose |
+
+### On the real server
+
+Not rehearsed yet. The rebuild works like on a VM, with these differences:
+
+- **App settings** aren't in Postgres. They are on the NVMe drive, which gets wiped, and come back from the VolSync backups in
+  Cloudflare R2. Check first that every app has a recent one: `kubectl get replicationsource -A`.
+- **The media disk** keeps its files. Talos only installs to an NVMe drive, and the media disk is SATA. Check it anyway with
+  `talosctl get disks --insecure` before you apply the config.
+- **There is no old disk to go back to**, so sections 5.3 and 5.7 don't apply. Take the last backups while it still runs.
+- **Postgres** reads from `postgres-home` and writes to `postgres-home-2`, in
+  `kubernetes/infrastructure/configs/home/kustomization.yaml`.
+- **The USB stick and Secure Boot** are described in [bootstrap-cluster.md](bootstrap-cluster.md), step 3.
 
 ### 5.1 Check that you can rebuild
 
@@ -298,7 +311,7 @@ ones per week.
 ### 5.6 Check the result
 
 ```bash
-flux get kustomizations                              # all four Ready
+flux get kustomizations                              # all Ready
 kubectl -n gateway get svc cilium-gateway-shared     # EXTERNAL-IP is 10.10.10.231
 kubectl -n gateway get certificate                   # Ready
 kubectl -n database exec postgres-1 -c postgres -- \
@@ -371,6 +384,6 @@ secrets themselves (see [ADR 0005](../adr/0005-one-age-key-per-cluster.md)).
 
 ## Afterwards
 
-- `flux get kustomizations` shows all four Ready on the latest commit.
+- `flux get kustomizations` shows every layer Ready on the latest commit.
 - Nothing is still suspended.
 - Write down what happened and fix this runbook where it was wrong.

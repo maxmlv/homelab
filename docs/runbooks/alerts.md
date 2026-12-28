@@ -1,7 +1,7 @@
 # Alerts
 
-What to do when an alert arrives. Alert messages link to the matching section. Commands use the laptop cluster. For the
-test cluster, use `192.168.0.11` instead of `10.10.10.11`.
+What to do when an alert arrives. Alert messages link to the matching section. Commands use the real server. For a VM, use
+its address instead: `192.168.0.11` (test) or `10.10.10.11` (laptop).
 
 | Who writes | What it means | Start with |
 |---|---|---|
@@ -14,7 +14,7 @@ test cluster, use `192.168.0.11` instead of `10.10.10.11`.
 network, Flux, app.
 
 ```bash
-talosctl -n 10.10.10.11 -e 10.10.10.11 health      # node
+talosctl -n 192.168.0.10 -e 192.168.0.10 health      # node
 cilium status                                      # network
 flux get kustomizations                            # Flux
 kubectl get pods -A | grep -vE 'Running|Completed' # apps
@@ -111,18 +111,18 @@ kubectl -n <namespace> get pods | grep volsync   # still running, or stuck?
 |---|---|
 | `Access Denied` or `403` | The R2 key expired or was deleted. Create a new one and update it with `sops edit` in every `*-backup.sops.yaml` |
 | `incorrect password` | `RESTIC_PASSWORD` was changed. Bring the old one back from git: without it, the old backups can't be opened |
-| `unable to create lock` | A backup was interrupted. Set `restic.unlock` of this ReplicationSource to a new value in git, such as the date |
+| `unable to create lock` | A backup was interrupted. Set `restic.unlock` of this ReplicationSource to a new value in git, such as the date. It only removes locks older than 30 minutes |
 | Timeouts | No internet, or the network policy of the backup pods is wrong |
 | `AppBackupTooOld` after the server was off for days | Wait an hour. The missed backups run after the start |
 
 ## The node is overloaded
 
-The VM has little memory. A shortage looks like a **busy disk**, because Linux drops files from memory and reads them
+A shortage of memory looks like a **busy disk**, because Linux drops files from memory and reads them
 back. The RAM number can look normal at the same time.
 
 ```bash
-talosctl -n 10.10.10.11 -e 10.10.10.11 read /proc/pressure/memory
-talosctl -n 10.10.10.11 -e 10.10.10.11 read /proc/pressure/io
+talosctl -n 192.168.0.10 -e 192.168.0.10 read /proc/pressure/memory
+talosctl -n 192.168.0.10 -e 192.168.0.10 read /proc/pressure/io
 kubectl get pods -A --sort-by=.metadata.creationTimestamp | tail      # what is new?
 ```
 
@@ -130,7 +130,7 @@ kubectl get pods -A --sort-by=.metadata.creationTimestamp | tail      # what is 
 real problem.
 
 1. Stop deploying, and wait 10 minutes. After a deploy it usually recovers.
-2. Close heavy programs on the laptop. They compete with the VM.
+2. On a VM, close heavy programs on the computer it runs on.
 3. If it doesn't recover, revert the last thing you added.
 4. Afterwards, check the gateway. Cilium's operator may have started without it:
    [recover-cluster.md](recover-cluster.md), section 3, "New routes are ignored".
@@ -142,8 +142,8 @@ always overload. If the node itself is `NotReady`, use the table at the top of [
 
 ```bash
 kubectl get pvc -A
-talosctl -n 10.10.10.11 -e 10.10.10.11 mounts | grep -E 'FILESYSTEM|/var'
-talosctl -n 10.10.10.11 -e 10.10.10.11 usage /var/mnt/local-path-provisioner -d 2 -H
+talosctl -n 192.168.0.10 -e 192.168.0.10 mounts | grep -E 'FILESYSTEM|/var'
+talosctl -n 192.168.0.10 -e 192.168.0.10 usage /var/mnt/local-path-provisioner -d 2 -H
 ```
 
 | What is big | What to do |
@@ -152,7 +152,7 @@ talosctl -n 10.10.10.11 -e 10.10.10.11 usage /var/mnt/local-path-provisioner -d 
 | Postgres | Often failed backups: Postgres keeps its change log until it is uploaded. Check `kubectl -n database get backup` |
 | `/var` itself | Old images. Kubernetes removes them automatically when the disk gets full |
 
-All volumes share one 20 GB disk, and their size in git is not a hard limit. One app can fill it for all of them. Never
+All app volumes share one partition, and their size in git is not a hard limit. One app can fill it for all of them. Never
 delete files inside a database's volume.
 
 ## Monitoring is broken
@@ -179,9 +179,9 @@ kubectl -n monitoring logs <pod> --tail=50
 
 healthchecks.io received no ping for about 15 minutes. Go down the list:
 
-1. Is the computer or the VM off on purpose? Pause the check next time.
-2. Is the VM running? Laptop: `virsh -c qemu:///system list`. Home PC: `Get-VM` in PowerShell as administrator.
-3. Does the computer have internet?
+1. Is the server off on purpose? Pause the check next time.
+2. Is the server on? On a VM: `virsh -c qemu:///system list` (laptop) or `Get-VM` in PowerShell as administrator (home PC).
+3. Does it have internet?
 4. Does the cluster work? Use the table at the top of [recover-cluster.md](recover-cluster.md).
 5. Everything works, but there are still no pings: [Monitoring is broken](#monitoring-is-broken).
 
