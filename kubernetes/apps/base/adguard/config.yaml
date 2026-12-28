@@ -24,4 +24,14 @@ filters:
     enabled: true
     name: AdGuard DNS filter
     url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+# The cluster's own names, answered here so a new app is found right away and without internet
+filtering:
+  rewrites_enabled: true
+  rewrites:
+    - domain: "*.home.maxmlv.dev"
+      answer: 192.168.0.231
+      enabled: true
+    - domain: home.maxmlv.dev
+      answer: 192.168.0.231
+      enabled: true
 schema_version: 35
