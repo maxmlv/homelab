@@ -1,0 +1,26 @@
+---
+# Previews on the SSD, so the timeline scrolls fast. Immich can make them again from the photos
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-thumbs
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 50Gi
+---
+# Models for search and face recognition, downloaded on first use
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi

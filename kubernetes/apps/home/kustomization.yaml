@@ -8,6 +8,7 @@ resources:
   - ../base/homepage
   - ../base/adguard
   - ../base/jellyfin
+  - ../base/immich
   - tailscale-connector.yaml
   - homelab-media.yaml
   - homelab-media-key.sops.yaml
@@ -57,3 +58,40 @@ patches:
           mountPath: /jellyfin/jellyfin-web/fonts
           subPath: fonts
           readOnly: true
+  # Immich finds faces and objects on the graphics card
+  - target:
+      kind: Deployment
+      name: immich-machine-learning
+    patch: |
+      - op: add
+        path: /spec/template/spec/runtimeClassName
+        value: nvidia
+      - op: add
+        path: /spec/template/spec/containers/0/resources/limits/nvidia.com~1gpu
+        value: 1
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: NVIDIA_DRIVER_CAPABILITIES
+            value: compute,utility
+  # Immich converts videos on the graphics card
+  - target:
+      kind: Deployment
+      name: immich-server
+    patch: |
+      - op: add
+        path: /spec/template/spec/runtimeClassName
+        value: nvidia
+      - op: add
+        path: /spec/template/spec/containers/0/resources/limits/nvidia.com~1gpu
+        value: 1
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NVIDIA_DRIVER_CAPABILITIES
+          value: compute,video,utility
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: IMMICH_CONFIG_FFMPEG_ACCEL
+          value: nvenc

@@ -21,6 +21,10 @@
         href: https://adguard.home.maxmlv.dev
         description: DNS and ad blocking
 - Apps:
+    - Immich:
+        icon: immich.png
+        href: https://photos.home.maxmlv.dev
+        description: Photos and videos
     - whoami:
         icon: mdi-account-question
         href: https://whoami.home.maxmlv.dev

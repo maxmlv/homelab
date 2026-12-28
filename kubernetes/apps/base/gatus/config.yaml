@@ -119,3 +119,13 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: telegram
+
+  - name: Immich
+    group: Apps
+    url: https://photos.home.maxmlv.dev/api/server/ping
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: telegram

@@ -1,0 +1,39 @@
+---
+# The photo library, in the folder photos on the media disk. Talos mounts the disk at /var/mnt/data
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-photos
+spec:
+  capacity:
+    storage: 1Ti  # required, but not enforced for local volumes
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain  # deleting the claim never deletes the files
+  storageClassName: ""
+  claimRef:
+    namespace: immich
+    name: immich-photos
+  local:
+    path: /var/mnt/data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/os
+              operator: In
+              values:
+                - linux
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-photos
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: immich-photos
+  resources:
+    requests:
+      storage: 1Ti

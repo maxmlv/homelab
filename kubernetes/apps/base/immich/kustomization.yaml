@@ -1,0 +1,14 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: immich
+resources:
+  - namespace.yaml
+  - secret.sops.yaml
+  - photos.yaml
+  - pvc.yaml
+  - valkey.yaml
+  - machine-learning.yaml
+  - server.yaml
+  - httproute.yaml
+  - networkpolicy.yaml
