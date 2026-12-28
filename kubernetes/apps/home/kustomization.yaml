@@ -47,3 +47,11 @@ patches:
         value:
           name: NVIDIA_DRIVER_CAPABILITIES
           value: compute,video,utility
+      # Fonts for the subtitles, used by the custom CSS. The files are only on the config volume
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: config
+          mountPath: /jellyfin/jellyfin-web/fonts
+          subPath: fonts
+          readOnly: true
