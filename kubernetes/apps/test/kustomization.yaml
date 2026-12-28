@@ -21,3 +21,13 @@ patches:
         path: /metadata/annotations
         value:
           lbipam.cilium.io/ips: 192.168.0.232
+  # AdGuard answers this cluster's own names with the address of its gateway
+  - target:
+      kind: Deployment
+      name: adguard
+    patch: |
+      - op: add
+        path: /spec/template/spec/initContainers/0/env/-
+        value:
+          name: GATEWAY_IP
+          value: 192.168.0.231

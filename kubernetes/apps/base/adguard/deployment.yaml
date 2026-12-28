@@ -25,13 +25,15 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # AdGuard rewrites its config file, so it gets a writable copy with the password hash filled in
+        # AdGuard rewrites its config file, so it gets a writable copy with the password hash and gateway IP filled in
         - name: config
           image: adguard/adguardhome:v1.0.3
           command:
             - sh
             - -c
-            - umask 077 && sed "s|ADMIN_PASSWORD_HASH|$PASSWORD_HASH|" /config/config.yaml > /conf/AdGuardHome.yaml
+            - >-
+              umask 077 && sed -e "s|ADMIN_PASSWORD_HASH|$PASSWORD_HASH|" -e "s|GATEWAY_IP|$GATEWAY_IP|"
+              /config/config.yaml > /conf/AdGuardHome.yaml
           env:
             - name: PASSWORD_HASH
               valueFrom:

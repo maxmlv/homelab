@@ -29,9 +29,9 @@ filtering:
   rewrites_enabled: true
   rewrites:
     - domain: "*.home.maxmlv.dev"
-      answer: 192.168.0.231
+      answer: GATEWAY_IP               # filled in when the pod starts
       enabled: true
     - domain: home.maxmlv.dev
-      answer: 192.168.0.231
+      answer: GATEWAY_IP               # filled in when the pod starts
       enabled: true
 schema_version: 35

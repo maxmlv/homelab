@@ -1,0 +1,79 @@
+---
+# Shared configs plus the settings specific to homelab, the real server
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - ../base/tailscale
+  - ip-pool.yaml
+  - healthchecks.sops.yaml
+  - r2-credentials.sops.yaml
+  - postgres-backup.yaml
+patches:
+  - target:
+      kind: HelmRelease
+      name: external-dns
+    patch: |
+      - op: add
+        path: /spec/values/txtOwnerId
+        value: homelab
+  # Ping healthchecks.io while alerting works; it sends a message when the pings stop
+  - target:
+      kind: HelmRelease
+      name: monitoring
+    patch: |
+      - op: add
+        path: /spec/values/alertmanager/config/route/routes/0
+        value:
+          receiver: healthchecks
+          matchers:
+            - alertname = "Watchdog"
+          group_wait: 0s
+          group_interval: 1m
+          repeat_interval: 4m
+      - op: add
+        path: /spec/values/alertmanager/config/receivers/-
+        value:
+          name: healthchecks
+          webhook_configs:
+            - url_file: /etc/vm/secrets/healthchecks/ping-url
+              send_resolved: false
+      - op: add
+        path: /spec/values/alertmanager/spec/secrets/-
+        value: healthchecks
+  # Tailscale's route points to this address, so it must not change
+  - target:
+      kind: Gateway
+      name: shared
+    patch: |
+      - op: add
+        path: /spec/infrastructure
+        value:
+          annotations:
+            lbipam.cilium.io/ips: 192.168.0.201
+  - target:
+      kind: Cluster
+      name: postgres
+    patch: |
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters:
+              barmanObjectName: r2
+              serverName: postgres-home
+      - op: add
+        path: /spec/bootstrap
+        value:
+          recovery:
+            source: test
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: test
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters:
+                barmanObjectName: r2
+                serverName: postgres-test

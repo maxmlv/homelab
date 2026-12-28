@@ -1,0 +1,33 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base/whoami
+  - ../base/pocket-id
+  - ../base/gatus
+  - ../base/homepage
+  - ../base/adguard
+  - ../base/jellyfin
+  - tailscale-connector.yaml
+  - homelab-media.yaml
+  - homelab-media-key.sops.yaml
+patches:
+  # Devices use this address as their DNS server, so it must not change
+  - target:
+      kind: Service
+      name: adguard-dns
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          lbipam.cilium.io/ips: 192.168.0.202
+  # AdGuard answers this cluster's own names with the address of its gateway
+  - target:
+      kind: Deployment
+      name: adguard
+    patch: |
+      - op: add
+        path: /spec/template/spec/initContainers/0/env/-
+        value:
+          name: GATEWAY_IP
+          value: 192.168.0.201

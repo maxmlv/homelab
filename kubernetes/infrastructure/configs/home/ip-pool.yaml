@@ -1,0 +1,10 @@
+---
+# IP addresses Cilium can give to LoadBalancer services
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: default
+spec:
+  blocks:
+    - start: 192.168.0.200
+      stop: 192.168.0.220
