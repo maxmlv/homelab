@@ -3,8 +3,8 @@
 What to do when a cluster is broken. For a build from nothing, see [bootstrap-cluster.md](bootstrap-cluster.md).
 Examples use the laptop cluster. For another cluster, replace the names, IPs and paths.
 
-- Status: section 3 was used in the Cilium problems of 2026-12-25. The other sections are not yet rehearsed. The rebuild
-  drill in Phase 1 will test section 5.
+- Status: section 3 was used in the Cilium problems of 2026-12-25. The restore in section 5 was used on 2026-12-27, when
+  `homelab-test` was rebuilt with the laptop's Postgres backup. The other sections are not yet rehearsed.
 
 ## Before you touch anything
 
@@ -18,6 +18,7 @@ Find the first broken layer. Each one needs the layer above it in this table.
 | Check | If it fails |
 |---|---|
 | `virsh -c qemu:///system list` | Start the VM: `virsh -c qemu:///system start talos-laptop` |
+| Test cluster: `Get-VM` in PowerShell as administrator | Start the VM: `Start-VM talos-test` |
 | `talosctl -n 10.10.10.11 -e 10.10.10.11 health` | Section 4 or 5 |
 | `kubectl get nodes` | `NotReady` usually means Cilium: section 3 |
 | `cilium status` | Section 3 |
@@ -265,6 +266,9 @@ In `kubernetes/infrastructure/configs/laptop/kustomization.yaml`, change the pat
 |---|---|---|
 | First | `postgres` | `postgres-2` |
 | Second | `postgres-2` | `postgres-3` |
+
+The test cluster has its own folders in the same bucket. It was restored from `postgres` and writes to `postgres-test`, so
+its next rebuild reads from `postgres-test` and writes to `postgres-test-2`.
 
 Raise **both** on every rebuild, including after a failed attempt that already wrote to the new folder. In that case
 keep reading from the last good one. An old "read from" value restores old data without any warning.

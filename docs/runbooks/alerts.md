@@ -1,6 +1,7 @@
 # Alerts
 
-What to do when an alert arrives. Alert messages link to the matching section. Commands use the laptop cluster.
+What to do when an alert arrives. Alert messages link to the matching section. Commands use the laptop cluster. For the
+test cluster, use `192.168.0.11` instead of `10.10.10.11`.
 
 | Who writes | What it means | Start with |
 |---|---|---|
@@ -32,6 +33,8 @@ Gatus couldn't open the app three times in a row. The status page shows the exac
 | Status `503` | The gateway works, but the app's pod doesn't | [Pods are not ready](#pods-are-not-ready) |
 | Status `403` | A network policy blocks the request | Check the app's `networkpolicy.yaml` |
 | `CERTIFICATE_EXPIRATION` failed | cert-manager couldn't renew | `kubectl -n gateway describe certificate wildcard-home` |
+| `AdGuard DNS` failed | AdGuard is down, or it can't reach its upstream servers | `kubectl -n adguard logs deploy/adguard` |
+| `AdGuard blocking` failed, `AdGuard DNS` works | The block list isn't loaded | The same log, search for `filter` |
 | Timeouts on **every** app | Gateway, network or an overloaded node | `cilium status`, then [The node is overloaded](#the-node-is-overloaded) |
 
 ## Pods are not ready
@@ -158,9 +161,9 @@ kubectl -n monitoring logs <pod> --tail=50
 
 healthchecks.io received no ping for about 15 minutes. Go down the list:
 
-1. Is the laptop or the VM off on purpose? Pause the check next time.
-2. Is the VM running? `virsh -c qemu:///system list`
-3. Does the laptop have internet?
+1. Is the computer or the VM off on purpose? Pause the check next time.
+2. Is the VM running? Laptop: `virsh -c qemu:///system list`. Home PC: `Get-VM` in PowerShell as administrator.
+3. Does the computer have internet?
 4. Does the cluster work? Use the table at the top of [recover-cluster.md](recover-cluster.md).
 5. Everything works, but there are still no pings: [Monitoring is broken](#monitoring-is-broken).
 

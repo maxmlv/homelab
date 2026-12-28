@@ -7,15 +7,17 @@ GitOps-managed Kubernetes homelab on Talos Linux, deployed with Flux. Public rep
 | Cluster | Where | Node IP | Talos config | Flux entry point |
 |---|---|---|---|---|
 | `homelab-test` | Hyper-V VM on the home PC | 192.168.0.11 | `talos/test/` | `kubernetes/clusters/test/` |
-| `homelab-laptop` | libvirt/KVM VM on the laptop (network `homelab`, 10.10.10.0/24) | 10.10.10.11 | `talos/laptop/` | `kubernetes/clusters/laptop/` |
+| `homelab-laptop` (switched off since 2026-12-27) | libvirt/KVM VM on the laptop (network `homelab`, 10.10.10.0/24) | 10.10.10.11 | `talos/laptop/` | `kubernetes/clusters/laptop/` |
 | `homelab-home` (planned) | The real server, Phase 2 | API VIP 192.168.0.20 | `talos/home/` | `kubernetes/clusters/home/` |
 
 Each cluster has its own `talconfig.yaml` and its own `talsecret.sops.yaml`. Clusters never share Talos secrets. Each cluster has its own age key (see `docs/adr/0005-one-age-key-per-cluster.md`); in `.sops.yaml`, specific rules go before general ones because the first match wins. All clusters share the platform definitions under `kubernetes/infrastructure/`, so a change there reaches every cluster.
 
+The home network blocks DNS servers other than the router and public resolvers, so use public resolvers such as 1.1.1.1.
+
 ## Stack and versions
 
 - Talos v1.14.4, Kubernetes 1.37.1, single node, control plane schedulable
-- Cilium 1.20.3 as CNI with kube-proxy replacement (Talos KubePrism at `localhost:7445`), Hubble on. Managed by a Flux HelmRelease; values in `kubernetes/infrastructure/controllers/cilium/values.yaml` via a configMapGenerator with label `reconcile.fluxcd.io/watch: Enabled`
+- Cilium 1.20.6 as CNI with kube-proxy replacement (Talos KubePrism at `localhost:7445`), Hubble on. Managed by a Flux HelmRelease; values in `kubernetes/infrastructure/controllers/cilium/values.yaml` via a configMapGenerator with label `reconcile.fluxcd.io/watch: Enabled`
 - Flux 2.9.6, bootstrapped with a read-only deploy key (`--token-auth=false`)
 - CLI versions are pinned in `mise.toml`. Use those versions; don't install tools another way.
 

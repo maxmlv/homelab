@@ -1,13 +1,16 @@
 # Bootstrap a cluster
 
 Builds a single-node Talos cluster from nothing to managed by Flux. Written from the `homelab-laptop` bootstrap on
-2026-12-22. For another cluster, replace the names, IPs and paths.
+2026-12-22 and used again for `homelab-test` on 2026-12-27. The commands show the laptop cluster. For another cluster,
+replace the names, IPs and paths.
 
-| Value | Laptop cluster |
-|---|---|
-| Cluster / context | `homelab-laptop` / `admin@homelab-laptop` |
-| Node | `talos-laptop`, `10.10.10.11` |
-| Network | libvirt `homelab`, gateway `10.10.10.1`, DHCP `.100–.199` |
+| Value | Laptop cluster | Test cluster |
+|---|---|---|
+| Cluster / context | `homelab-laptop` / `admin@homelab-laptop` | `homelab-test` / `admin@homelab-test` |
+| Node | `talos-laptop`, `10.10.10.11` | `talos-test`, `192.168.0.11` |
+| Network | libvirt `homelab`, gateway `10.10.10.1`, DHCP `.100–.199` | Home network, gateway `192.168.0.1`, DHCP `.100–.199` |
+| Fixed IPs | Gateway `10.10.10.231` | Gateway `192.168.0.231`, AdGuard `192.168.0.232` |
+| VM | libvirt | Hyper-V, disks on `D:` |
 
 ## Order
 
@@ -71,6 +74,8 @@ Commit `.sops.yaml`, `talconfig.yaml` and `talsecret.sops.yaml` before going on.
 
 ## 3. VM
 
+### On the laptop (libvirt)
+
 If the `homelab` network doesn't exist yet:
 
 ```bash
@@ -102,6 +107,31 @@ The node boots into maintenance mode with a DHCP address:
 virsh net-dhcp-leases homelab
 ```
 
+### On the home PC (Hyper-V)
+
+In PowerShell as administrator. Put the disks on an SSD: etcd waits for every write to reach the disk, so a hard disk
+slows the whole cluster down.
+
+```powershell
+New-VM -Name talos-test -Generation 2 -MemoryStartupBytes 8GB -SwitchName LAN `
+  -NewVHDPath D:\VMs\talos-test-os.vhdx -NewVHDSizeBytes 40GB
+New-VHD -Path D:\VMs\talos-test-data.vhdx -SizeBytes 50GB -Dynamic
+Add-VMHardDiskDrive -VMName talos-test -Path D:\VMs\talos-test-data.vhdx
+Set-VM talos-test -ProcessorCount 4 -StaticMemory -AutomaticCheckpointsEnabled $false
+Add-VMDvdDrive -VMName talos-test -Path F:\VMs\metal-amd64.iso
+Set-VMFirmware talos-test -EnableSecureBoot Off `
+  -BootOrder (Get-VMHardDiskDrive talos-test)[0],(Get-VMDvdDrive talos-test)
+Start-VM talos-test
+```
+
+- Memory is static, because Kubernetes plans with a fixed amount.
+- Secure Boot is off, because the normal Talos ISO isn't signed for it.
+- The system disk is `/dev/sda` here, and the data disk is found with `!system_disk` instead of `virtio`.
+
+The VM's console shows its DHCP address.
+
+To stop the VM, use `talosctl -n 192.168.0.11 -e 192.168.0.11 shutdown`, not "Turn Off" in Hyper-V.
+
 ## 4. Apply the Talos config
 
 ```bash
@@ -129,11 +159,12 @@ talosctl config context homelab-laptop
 talosctl -n 10.10.10.11 -e 10.10.10.11 dmesg | grep 'talosctl bootstrap'
 ```
 
-Once the log says etcd is waiting and asks for `talosctl bootstrap`, run it **once**:
+`connection refused` means that the node is still rebooting. Wait and try again. Once the log says etcd is waiting and
+asks for `talosctl bootstrap`, run it **once**, then go on one command at a time:
 
 ```bash
 talosctl -n 10.10.10.11 -e 10.10.10.11 bootstrap
-talosctl -n 10.10.10.11 -e 10.10.10.11 service etcd      # becomes Running, OK
+talosctl -n 10.10.10.11 -e 10.10.10.11 service etcd      # repeat until Running, OK
 talosctl -n 10.10.10.11 -e 10.10.10.11 kubeconfig --force      # replaces this cluster's old entry
 kubectl config use-context admin@homelab-laptop
 kubectl get nodes
@@ -217,6 +248,7 @@ long as pods keep becoming ready.
 | `bootstrap is not available yet` | The node is still booting | Wait for the log message in step 5, then retry |
 | etcd stays in `Preparing` | It is waiting for `bootstrap`, not stuck | Run `bootstrap` |
 | Node `NotReady`, CoreDNS `Pending` | No CNI yet | Step 6 |
+| The certificate stays `Ready: False`, and the challenge says `i/o timeout` on port 53 | The network blocks the domain's own DNS servers, as at home | `dns01RecursiveNameservers` in `cert-manager/values.yaml` must list public DNS servers |
 | Gateway has no address, or new routes are ignored | Cilium's operator started without the Gateway API | [recover-cluster.md](recover-cluster.md), section 3 |
 
 Regenerating Talos secrets is only safe while no node uses them. On a running cluster, restore the key instead.
