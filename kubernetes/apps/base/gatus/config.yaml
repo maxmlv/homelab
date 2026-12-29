@@ -12,8 +12,8 @@ alerting:
       {"chat_id": "${TELEGRAM_CHAT_ID}",
       "parse_mode": "Markdown",
       "link_preview_options": {"is_disabled": true},
-      "text": "[ALERT_TRIGGERED_OR_RESOLVED] · *[ENDPOINT_GROUP]/[ENDPOINT_NAME]* ·
-      [ALERT_DESCRIPTION]\n\n*Condition results*\n[RESULT_CONDITIONS]\n\n`[RESULT_ERRORS]`"}
+      "text": "[ALERT_TRIGGERED_OR_RESOLVED] · *[ENDPOINT_GROUP]/[ENDPOINT_NAME]*\n[ALERT_DESCRIPTION]\n\n*Condition
+      results*\n[RESULT_CONDITIONS]\n\n`[RESULT_ERRORS]`"}
     placeholders:
       ALERT_TRIGGERED_OR_RESOLVED:
         TRIGGERED: "🔴 *DOWN*"
@@ -23,7 +23,7 @@ alerting:
       success-threshold: 2
       send-on-resolved: true
       description: >-
-        [Runbook](${RUNBOOK}#an-app-is-down)\nGatus couldn't open the app three times in a row.
+        Gatus couldn't open the app three times in a row. [Runbook](${RUNBOOK}#an-app-is-down)
 
   # Temporary: the built-in format, to compare. The query in the address turns off the preview
   telegram:
@@ -72,7 +72,7 @@ endpoints:
     alerts:
       - type: custom
         description: >-
-          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
+          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
 
   # The always-firing Watchdog alert is present, so vmalert works
   - name: vmalert
@@ -85,7 +85,7 @@ endpoints:
     alerts:
       - type: custom
         description: >-
-          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
+          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
 
   - name: Alertmanager
     group: Monitoring
@@ -96,7 +96,7 @@ endpoints:
     alerts:
       - type: custom
         description: >-
-          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
+          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
 
   - name: Pocket ID
     group: Platform
