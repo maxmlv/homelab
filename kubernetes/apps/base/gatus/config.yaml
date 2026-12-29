@@ -1,14 +1,28 @@
 ---
 # What Gatus checks, and when it sends an alert
 alerting:
-  telegram:
-    token: "${TELEGRAM_BOT_TOKEN}"
-    id: "${TELEGRAM_CHAT_ID}"
+  # Telegram through the custom provider: the built-in one can't turn off link previews
+  custom:
+    url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+    method: POST
+    headers:
+      Content-Type: application/json
+    # An alert's description is the section of the runbook to link to
+    body: >-
+      {"chat_id": "${TELEGRAM_CHAT_ID}",
+      "parse_mode": "Markdown",
+      "link_preview_options": {"is_disabled": true},
+      "text": "[ALERT_TRIGGERED_OR_RESOLVED] · *[ENDPOINT_GROUP]/[ENDPOINT_NAME]* ·
+      [Runbook](https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#[ALERT_DESCRIPTION])\n[RESULT_CONDITIONS]"}
+    placeholders:
+      ALERT_TRIGGERED_OR_RESOLVED:
+        TRIGGERED: "🔴 *DOWN*"
+        RESOLVED: "✅ *RESOLVED*"
     default-alert:
       failure-threshold: 3
       success-threshold: 2
       send-on-resolved: true
-      description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#an-app-is-down
+      description: an-app-is-down
 
 endpoints:
   - name: Grafana
@@ -19,7 +33,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
 
   # Has fresh data, so both VictoriaMetrics and vmagent work
   - name: VictoriaMetrics
@@ -30,8 +44,8 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
-      - type: telegram
-        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
+      - type: custom
+        description: monitoring-is-broken
 
   # The always-firing Watchdog alert is present, so vmalert works
   - name: vmalert
@@ -42,8 +56,8 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
-      - type: telegram
-        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
+      - type: custom
+        description: monitoring-is-broken
 
   - name: Alertmanager
     group: Monitoring
@@ -52,8 +66,8 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
     alerts:
-      - type: telegram
-        description: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#monitoring-is-broken
+      - type: custom
+        description: monitoring-is-broken
 
   - name: Pocket ID
     group: Platform
@@ -63,7 +77,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
 
   - name: whoami
     group: Apps
@@ -73,7 +87,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
 
   - name: Homepage
     group: Apps
@@ -83,7 +97,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
   # A normal name resolves, so AdGuard and its upstream servers work
   - name: AdGuard DNS
     group: Platform
@@ -95,7 +109,7 @@ endpoints:
     conditions:
       - "[DNS_RCODE] == NOERROR"
     alerts:
-      - type: telegram
+      - type: custom
 
   # An ad domain gets an empty address, so blocking works
   - name: AdGuard blocking
@@ -108,7 +122,7 @@ endpoints:
     conditions:
       - "[BODY] == 0.0.0.0"
     alerts:
-      - type: telegram
+      - type: custom
 
   - name: Jellyfin
     group: Apps
@@ -118,7 +132,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
 
   - name: Immich
     group: Apps
@@ -128,4 +142,4 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
-      - type: telegram
+      - type: custom
