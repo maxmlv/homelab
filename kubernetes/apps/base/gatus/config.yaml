@@ -25,7 +25,32 @@ alerting:
       description: >-
         [Runbook](${RUNBOOK}#an-app-is-down)\nGatus couldn't open the app three times in a row.
 
+  # Temporary: the built-in format, to compare. The query in the address turns off the preview
+  telegram:
+    token: "${TELEGRAM_BOT_TOKEN}"
+    id: "${TELEGRAM_CHAT_ID}"
+    api-url: >-
+      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?link_preview_options=%7B%22is_disabled%22%3Atrue%7D&x=
+    default-alert:
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+      description: >-
+        Gatus couldn't open the app three times in a row. [Runbook](${RUNBOOK}#an-app-is-down)
+
 endpoints:
+  # Temporary: refuses connections for the first 5 minutes after Gatus starts, then recovers
+  - name: Format test
+    group: Apps
+    url: http://127.0.0.1:9999/hostname
+    interval: 20s
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+    alerts:
+      - type: custom
+      - type: telegram
+
   - name: Grafana
     group: Monitoring
     url: https://grafana.home.maxmlv.dev/api/health
