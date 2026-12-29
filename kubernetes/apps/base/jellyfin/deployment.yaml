@@ -73,10 +73,9 @@ spec:
               mountPath: /config
             - name: cache
               mountPath: /cache
-            - name: data  # only the library, and Jellyfin can't change or delete it
+            - name: data  # only the library. Writable, so Jellyfin can add and remove subtitles
               mountPath: /data/media
               subPath: media
-              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
