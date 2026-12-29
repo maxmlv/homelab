@@ -25,16 +25,20 @@ themselves, and restarting more things makes an overloaded node slower.
 
 ## An app is down
 
-Gatus couldn't open the app three times in a row. The status page shows the exact error.
+Gatus couldn't open the app three times in a row. The alert shows the failed check (❌) and the exact error, if there was one.
+`[STATUS] (0)` means that no answer came at all.
 
 | Error in Gatus | Likely cause | What to do |
 |---|---|---|
 | `no such host` | No DNS record, or an old "not found" answer is remembered | `dig +short <name> @1.1.1.1`. An address: wait up to 30 minutes. Nothing: [recover-cluster.md](recover-cluster.md), section 3 |
 | Status `503` | The gateway works, but the app's pod doesn't | [Pods are not ready](#pods-are-not-ready) |
 | Status `403` | A network policy blocks the request | Check the app's `networkpolicy.yaml` |
+| Status `404` | The gateway has no route to the app | `kubectl get httproute -A`, then [A deploy failed](#a-deploy-failed) |
+| Status `500` | The app runs, but something in it is broken | `kubectl -n <namespace> logs <pod>` |
 | `CERTIFICATE_EXPIRATION` failed | cert-manager couldn't renew | `kubectl -n gateway describe certificate wildcard-home` |
 | `AdGuard DNS` failed | AdGuard is down, or it can't reach its upstream servers | `kubectl -n adguard logs deploy/adguard` |
 | `AdGuard blocking` failed, `AdGuard DNS` works | The block list isn't loaded | The same log, search for `filter` |
+| A timeout on one app | The app is stuck or overloaded | [Pods are not ready](#pods-are-not-ready) |
 | Timeouts on **every** app | Gateway, network or an overloaded node | `cilium status`, then [The node is overloaded](#the-node-is-overloaded) |
 
 ## Pods are not ready
@@ -171,6 +175,7 @@ kubectl -n monitoring logs <pod> --tail=50
 | Alertmanager | Alerts exist, but nobody sends them |
 | Grafana | Only the dashboards are missing. Alerts still work |
 
+- VictoriaMetrics is red, but its pod runs: no new metrics arrive. Check the log of the `vmagent` pod.
 - `TargetDown`: one app no longer delivers metrics. Check its pod, then its network policy.
 - `TooHigh…` and `TooMany…`: a VictoriaMetrics part is busy. If it started with a deploy, treat it as overload.
 - Alertmanager doesn't start after a config change: its log names the wrong line. Fix or revert it in git.
@@ -191,4 +196,6 @@ healthchecks.io received no ping for about 15 minutes. Go down the list:
 - **To mute one**, add it to the `blackhole` route in
   `kubernetes/infrastructure/configs/base/monitoring/helmrelease.yaml`.
 - **To add one**, first answer "what would I do when it arrives?" No answer means it belongs on a dashboard.
+- **Gatus alerts** link to their section and show its first sentence. After changing its title or that sentence, also change
+  `kubernetes/apps/base/gatus/config.yaml`.
 - Did a section here not help? Fix it while you still remember.

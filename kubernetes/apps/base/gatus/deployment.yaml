@@ -25,6 +25,9 @@ spec:
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
+          env:
+            - name: RUNBOOK
+              value: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md
           envFrom:
             - secretRef:
                 name: gatus-telegram

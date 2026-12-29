@@ -7,13 +7,13 @@ alerting:
     method: POST
     headers:
       Content-Type: application/json
-    # An alert's description is the section of the runbook to link to
+    # A description links to its runbook section and copies the first sentence. RUNBOOK is set in deployment.yaml
     body: >-
       {"chat_id": "${TELEGRAM_CHAT_ID}",
       "parse_mode": "Markdown",
       "link_preview_options": {"is_disabled": true},
       "text": "[ALERT_TRIGGERED_OR_RESOLVED] · *[ENDPOINT_GROUP]/[ENDPOINT_NAME]* ·
-      [Runbook](https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md#[ALERT_DESCRIPTION])\n[RESULT_CONDITIONS]"}
+      [ALERT_DESCRIPTION]\n\n*Condition results*\n[RESULT_CONDITIONS]\n\n`[RESULT_ERRORS]`"}
     placeholders:
       ALERT_TRIGGERED_OR_RESOLVED:
         TRIGGERED: "🔴 *DOWN*"
@@ -22,7 +22,8 @@ alerting:
       failure-threshold: 3
       success-threshold: 2
       send-on-resolved: true
-      description: an-app-is-down
+      description: >-
+        [Runbook](${RUNBOOK}#an-app-is-down)\nGatus couldn't open the app three times in a row.
 
 endpoints:
   - name: Grafana
@@ -45,7 +46,8 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: custom
-        description: monitoring-is-broken
+        description: >-
+          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
 
   # The always-firing Watchdog alert is present, so vmalert works
   - name: vmalert
@@ -57,7 +59,8 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: custom
-        description: monitoring-is-broken
+        description: >-
+          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
 
   - name: Alertmanager
     group: Monitoring
@@ -67,7 +70,8 @@ endpoints:
       - "[STATUS] == 200"
     alerts:
       - type: custom
-        description: monitoring-is-broken
+        description: >-
+          [Runbook](${RUNBOOK}#monitoring-is-broken)\nWhile this lasts, other alerts may be missing.
 
   - name: Pocket ID
     group: Platform
@@ -98,6 +102,7 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: custom
+
   # A normal name resolves, so AdGuard and its upstream servers work
   - name: AdGuard DNS
     group: Platform
