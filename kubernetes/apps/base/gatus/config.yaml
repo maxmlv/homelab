@@ -1,56 +1,29 @@
 ---
 # What Gatus checks, and when it sends an alert
 alerting:
-  # Telegram through the custom provider: the built-in one can't turn off link previews
+  # telegram.py, which runs next to Gatus, turns these lines into the Telegram message
   custom:
-    url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+    url: http://127.0.0.1:8081
     method: POST
-    headers:
-      Content-Type: application/json
-    # A description links to its runbook section and copies the first sentence. RUNBOOK is set in deployment.yaml
-    body: >-
-      {"chat_id": "${TELEGRAM_CHAT_ID}",
-      "parse_mode": "Markdown",
-      "link_preview_options": {"is_disabled": true},
-      "text": "[ALERT_TRIGGERED_OR_RESOLVED] · *[ENDPOINT_GROUP]/[ENDPOINT_NAME]*\n[ALERT_DESCRIPTION]\n\n*Condition
-      results*\n[RESULT_CONDITIONS]\n\n`[RESULT_ERRORS]`"}
+    body: |-
+      [ALERT_TRIGGERED_OR_RESOLVED]
+      [ENDPOINT_GROUP]/[ENDPOINT_NAME]
+      [ALERT_DESCRIPTION]
+      [RESULT_CONDITIONS]
+      [RESULT_ERRORS]
     placeholders:
       ALERT_TRIGGERED_OR_RESOLVED:
-        TRIGGERED: "🔴 *DOWN*"
-        RESOLVED: "✅ *RESOLVED*"
+        TRIGGERED: "🔴 <b>DOWN</b>"
+        RESOLVED: "✅ <b>RESOLVED</b>"
+    # A description is the link to a section of docs/runbooks/alerts.md, and its first sentence.
+    # Gatus doesn't start if a description has a double quote or a backslash
     default-alert:
       failure-threshold: 3
       success-threshold: 2
       send-on-resolved: true
-      description: >-
-        Gatus couldn't open the app three times in a row. [Runbook](${RUNBOOK}#an-app-is-down)
-
-  # Temporary: the built-in format, to compare. The query in the address turns off the preview
-  telegram:
-    token: "${TELEGRAM_BOT_TOKEN}"
-    id: "${TELEGRAM_CHAT_ID}"
-    api-url: >-
-      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?link_preview_options=%7B%22is_disabled%22%3Atrue%7D&x=
-    default-alert:
-      failure-threshold: 3
-      success-threshold: 2
-      send-on-resolved: true
-      description: >-
-        Gatus couldn't open the app three times in a row. [Runbook](${RUNBOOK}#an-app-is-down)
+      description: "an-app-is-down: Gatus couldn't open the app three times in a row."
 
 endpoints:
-  # Temporary: refuses connections for the first 5 minutes after Gatus starts, then recovers
-  - name: Format test
-    group: Apps
-    url: http://127.0.0.1:9999/hostname
-    interval: 20s
-    conditions:
-      - "[STATUS] == 200"
-      - "[RESPONSE_TIME] < 5000"
-    alerts:
-      - type: custom
-      - type: telegram
-
   - name: Grafana
     group: Monitoring
     url: https://grafana.home.maxmlv.dev/api/health
@@ -71,8 +44,7 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: custom
-        description: >-
-          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
+        description: "monitoring-is-broken: While this lasts, other alerts may be missing."
 
   # The always-firing Watchdog alert is present, so vmalert works
   - name: vmalert
@@ -84,8 +56,7 @@ endpoints:
       - "[BODY].data.result[0].value[1] > 0"
     alerts:
       - type: custom
-        description: >-
-          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
+        description: "monitoring-is-broken: While this lasts, other alerts may be missing."
 
   - name: Alertmanager
     group: Monitoring
@@ -95,8 +66,7 @@ endpoints:
       - "[STATUS] == 200"
     alerts:
       - type: custom
-        description: >-
-          While this lasts, other alerts may be missing. [Runbook](${RUNBOOK}#monitoring-is-broken)
+        description: "monitoring-is-broken: While this lasts, other alerts may be missing."
 
   - name: Pocket ID
     group: Platform

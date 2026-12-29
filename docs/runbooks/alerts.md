@@ -175,6 +175,8 @@ kubectl -n monitoring logs <pod> --tail=50
 | Alertmanager | Alerts exist, but nobody sends them |
 | Grafana | Only the dashboards are missing. Alerts still work |
 
+- Gatus shows a problem, but no alert arrived: its `telegram` container sends the messages. Check
+  `kubectl -n gatus logs deploy/gatus -c gatus | grep "Failed to send"`, then the same with `-c telegram` and no `grep`.
 - VictoriaMetrics is red, but its pod runs: no new metrics arrive. Check the log of the `vmagent` pod.
 - `TargetDown`: one app no longer delivers metrics. Check its pod, then its network policy.
 - `TooHigh…` and `TooMany…`: a VictoriaMetrics part is busy. If it started with a deploy, treat it as overload.

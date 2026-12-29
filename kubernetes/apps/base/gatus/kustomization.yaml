@@ -13,3 +13,6 @@ configMapGenerator:
   - name: gatus-config
     files:
       - config.yaml
+  - name: gatus-telegram-script
+    files:
+      - telegram.py

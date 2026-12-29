@@ -7,7 +7,11 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    # Keeps the old pod until the new one works, so a config that Gatus refuses doesn't stop the alerts
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: gatus
@@ -25,12 +29,6 @@ spec:
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
-          env:
-            - name: RUNBOOK
-              value: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md
-          envFrom:
-            - secretRef:
-                name: gatus-telegram
           ports:
             - name: http
               containerPort: 8080
@@ -54,23 +52,36 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
-        # Temporary: the page that the format test checks. It opens after 5 minutes
-        - name: format-test
-          image: docker.io/library/busybox:1.37.0
-          command: [sh, -c, "sleep 300; exec httpd -f -p 127.0.0.1:9999 -h /etc"]
+        # Sends the alerts to Telegram. Only this container has the bot token
+        - name: telegram
+          image: docker.io/library/python:3.14.11-alpine3.25
+          command: [python, -B, /app/telegram.py]
+          env:
+            - name: RUNBOOK
+              value: https://github.com/maxmlv/homelab/blob/main/docs/runbooks/alerts.md
+          envFrom:
+            - secretRef:
+                name: gatus-telegram
           resources:
             requests:
               cpu: 5m
-              memory: 8Mi
+              memory: 24Mi
             limits:
-              memory: 16Mi
+              memory: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: telegram-script
+              mountPath: /app
+              readOnly: true
       volumes:
         - name: config
           configMap:
             name: gatus-config
+        - name: telegram-script
+          configMap:
+            name: gatus-telegram-script
