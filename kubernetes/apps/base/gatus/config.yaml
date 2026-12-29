@@ -143,15 +143,3 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: custom
-
-  # Temporary: fails for the first 5 minutes after Gatus starts, then recovers
-  - name: Test alert
-    group: Apps
-    url: >-
-      http://vmsingle-monitoring.monitoring:8428/api/v1/query?query=time()-max(kube_pod_start_time%7Bnamespace%3D%22gatus%22%7D)%3Ebool%20300
-    interval: 20s
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY].data.result[0].value[1] == 1"
-    alerts:
-      - type: custom
