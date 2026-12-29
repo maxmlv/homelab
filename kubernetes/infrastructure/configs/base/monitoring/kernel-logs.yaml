@@ -1,0 +1,35 @@
+---
+# Prints the kernel log, so that vlagent stores it in VictoriaLogs like the log of any pod. Talos keeps only the newest
+# lines, in memory. Talos writes its own messages there too, such as a network link that goes down.
+# It works without a network. After a restart of this pod, the lines that the kernel still has are stored a second time
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kernel-logs
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kernel-logs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kernel-logs
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: kernel-logs
+          image: docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+          command:
+            - cat
+            - /dev/kmsg
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            privileged: true  # Kubernetes has no smaller permission for a device of the node
+            readOnlyRootFilesystem: true

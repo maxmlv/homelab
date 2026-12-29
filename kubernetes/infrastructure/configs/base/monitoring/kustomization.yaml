@@ -6,5 +6,6 @@ resources:
   - grafana-admin.sops.yaml
   - helmrepository.yaml
   - helmrelease.yaml
+  - kernel-logs.yaml
   - telegram.sops.yaml
   - grafana-oidc.sops.yaml
