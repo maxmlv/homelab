@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: whoami
-          image: traefik/whoami:v1.11.0
+          image: traefik/whoami:v1.12.0
           args:
             - --port=8080
           ports:
