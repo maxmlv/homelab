@@ -54,7 +54,7 @@ spec:
               readOnly: true
         # Sends the alerts to Telegram. Only this container has the bot token
         - name: telegram
-          image: docker.io/library/python:3.14.11-alpine3.25
+          image: docker.io/library/python:3.15.3-alpine3.25
           command: [python, -B, /app/telegram.py]
           env:
             - name: RUNBOOK
